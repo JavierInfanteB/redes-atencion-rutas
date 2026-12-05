@@ -41,9 +41,9 @@ Necesita Python 3.12 y una GPU con CUDA (con CPU funciona, mucho más lento).
 pip install -r requirements.txt
 python -m unittest discover tests                  # pruebas
 python -m atencion.exportar_ciudad                 # solo si se quiere rehacer la muestra de la CDMX
-python -m atencion.entrenar tsp --escala 3         # ~1 h en una RTX 5070 Ti
-python -m atencion.entrenar cvrp --escala 2        # ~1 h
-python -m atencion.tiempo entrenar                 # ~15 min (costo de distancia y tiempo)
+python -m atencion.entrenar tsp --escala 3         # ~90 min en una RTX 5070 Ti
+python -m atencion.entrenar cvrp --escala 2        # ~85 min
+python -m atencion.tiempo entrenar                 # ~27 min (costo de distancia y tiempo)
 python -m atencion.evaluar referencia              # qué tan buena es la referencia ILS
 python -m atencion.evaluar tsp                     # evaluación completa del TSP
 python -m atencion.evaluar_cvrp                    # evaluación completa del CVRP
@@ -54,7 +54,17 @@ python -m presentacion.generar                     # la presentación
 ```
 
 El informe se compila con LaTeX (`pdflatex`, `bibtex`, `pdflatex`, `pdflatex`) dentro de `informe/`, o subiendo esa carpeta
-a Overleaf con `informe.tex` como documento principal.
+a Overleaf con `informe.tex` como documento principal (`informe_parte*.tex` y `informe_conclusiones.tex` son sus secciones;
+`numeros.tex` y `tablas/` los genera `atencion/figuras.py`). Sin LaTeX a la mano, `python informe/verificar.py` revisa
+llaves, entornos, citas, referencias cruzadas, figuras y cifras, y que el resumen tenga menos de 300 palabras.
+
+## Resultados en una línea
+
+Dentro de lo entrenado (n = 50, puntos uniformes) el modelo con mejor de 128 rutas y búsqueda local queda a 0.49 % de la
+referencia, contra 1.85 % del 2-opt con Or-opt. Fuera (n = 100 y 200, puntos agrupados) el modelo solo se degrada mucho,
+muestrear más rutas empeora y la búsqueda local corrige casi todo, así que el modelo aporta poco. Con distancia y tiempo
+el modelo responde a λ en el sentido correcto, pero con velocidades por punto el compromiso es angosto. Los detalles, con
+la distribución completa del gap y sus intervalos, están en el informe.
 
 ## Lo que este trabajo no hace
 

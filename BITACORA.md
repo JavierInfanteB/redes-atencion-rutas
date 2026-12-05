@@ -33,5 +33,24 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
 - **Informe**: se usa la plantilla de LaTeX de la materia; las cifras del texto salen de `informe/numeros.tex`, que genera
   `atencion/figuras.py` a partir de los resultados, para que el texto no se desfase de las tablas.
 
-Pendiente a esta hora: evaluación completa con los modelos ya entrenados, figuras finales, informe y presentación.
-No hubo descargas (OR-Tools, TSPLIB, LKH, MiKTeX, python-pptx) porque no se aprobaron.
+## 2026-12-05 (madrugada): evaluaciones finales, informe y presentación
+
+- **Evaluaciones finales** con la GPU libre, una tras otra (`resultados/cadena_final.sh`), para que los tiempos no se
+  contaminen: TSP, CVRP y distancia–tiempo. Se reentrenó el TSP antes (39 000 pasos, 90 min), CVRP 84 min y distancia–tiempo 27 min.
+- **Resultado principal (honesto)**: el modelo es bueno solo dentro de lo entrenado (n = 50 uniforme, 0.49 % con mejor de 128 +
+  búsqueda local contra 1.85 % del 2-opt con Or-opt). Con n = 100 y 200 y con puntos agrupados se degrada mucho, muestrear más
+  rutas empeora (fuera de la distribución lo más probable es mejor que sacar rutas) y la búsqueda local lo corrige casi todo.
+- **Costo bicriterio**: con velocidad por punto el frente de Pareto sale angosto (la referencia mueve la distancia menos de 0.3 %
+  entre λ = 0 y 1). Se probó con cuatro campos de velocidad distintos (centro hasta 20 veces más lento) y el compromiso sigue
+  siendo de ~1 % del tiempo: es estructural, hay que pasar por todos los puntos. No se reentrenó; se reporta tal cual y se anota
+  que un frente amplio pide tiempos por calle.
+- **Cifras del texto**: `atencion/figuras.py` genera `informe/numeros.tex` (más de 4 000 macros `\num{...}`) con los resultados, las
+  diferencias pareadas, las etapas del entrenamiento y las cifras de las rutas cualitativas; el texto no tiene números a mano.
+- **Informe** (`informe/informe.tex` + `informe_parte*.tex` + `informe_conclusiones.tex`): no hay LaTeX instalado, así que no
+  se pudo compilar aquí; `informe/verificar.py` hace una revisión estática (entornos, llaves, citas, etiquetas, figuras, cifras,
+  resumen de 280 palabras). Se compila en Overleaf subiendo la carpeta `informe/`.
+- **Presentación**: PDF de 20 diapositivas hecho con matplotlib (sin código ni capturas), `python -m presentacion.generar`.
+- **Pruebas**: 39 pasan. **Errores de herramienta**: las barras invertidas de LaTeX escritas con scripts de Python por heredoc se
+  corrompían en esta consola; los textos de LaTeX se editaron con la herramienta de edición, no con scripts.
+- **Sin descargas** (OR-Tools, TSPLIB, LKH, Concorde, MiKTeX, python-pptx): no se aprobaron.
+
