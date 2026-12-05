@@ -15,3 +15,4 @@ informe/*.blg
 # vistas previas de las diapositivas y marcas de las cadenas de ejecución
 presentacion/vista/
 resultados/*.fin
+informe/informe_overleaf.zip
