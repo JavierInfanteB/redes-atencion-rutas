@@ -256,6 +256,22 @@ def distribuciones():
     _guardar(fig, "distribuciones.pdf")
 
 
+def velocidades():
+    """Campo de velocidades sintético del costo de tiempo: lento al centro, rápido en la periferia."""
+    import torch
+    from .tiempo import velocidad
+    g = torch.linspace(0, 1, 120)
+    xy = torch.stack(torch.meshgrid(g, g, indexing="xy"), -1).reshape(1, -1, 2)
+    v = velocidad(xy).reshape(120, 120).numpy()
+    fig, ax = plt.subplots(figsize=(3.2, 2.7))
+    im = ax.imshow(v, extent=(0, 1, 0, 1), origin="lower", cmap="YlGnBu", vmin=0.3, vmax=1.0)
+    ax.set(xticks=[], yticks=[], title="Velocidad relativa")
+    ax.grid(False)
+    fig.colorbar(im, ax=ax, shrink=0.85)
+    fig.tight_layout()
+    _guardar(fig, "velocidades.pdf")
+
+
 def arquitectura():
     """Esquema del modelo: codificador de atención y decodificador autorregresivo."""
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
@@ -337,12 +353,14 @@ def tabla_referencia(r, nombre):
     _escribir(nombre, "\n".join(filas))
 
 
-def tabla_pareada(res, nombre):
-    a = "Modelo (mejor de 16)"
-    filas = [r"\begin{tabular}{llrrr}", r"\toprule", rf"Distribución & $n$ & Frente a & Diferencia de gap medio & IC 95\,\% \\", r"\midrule"]
-    for x in res["comparaciones_pareadas"]:
-        if x["a"] == a and x["n"] in (50, 200, 100) and x["b"] == "2-opt + Or-opt":
-            filas.append(f"{ETIQUETA[x['distribucion']]} & {x['n']} & {x['b']} & {_f(x['diferencia'])} & [{_f(x['ic'][0])}, {_f(x['ic'][1])}] \\\\")
+def tabla_pareada(res, nombre, ns=(50, 200)):
+    """Diferencia de gap medio (modelo menos línea base, sobre las mismas instancias) con su IC al 95 %."""
+    filas = [r"\begin{tabular}{llllr}", r"\toprule", r"$n$ & Distribución & Modelo & Frente a & Diferencia [IC 95\,\%] \\", r"\midrule"]
+    for n in ns:
+        for x in res["comparaciones_pareadas"]:
+            if x["n"] == n:
+                filas.append(f"{n} & {ETIQUETA[x['distribucion']]} & {x['a'].replace('Modelo ', '')} & {x['b']} & "
+                             f"{_f(x['diferencia'])} [{_f(x['ic'][0])}, {_f(x['ic'][1])}] \\\\")
     filas += [r"\bottomrule", r"\end{tabular}"]
     _escribir(nombre, "\n".join(filas))
 
@@ -416,7 +434,7 @@ def numeros(tsp, cvrp, tiempo):
                     d[f"{nombre}-prom-{n}-{CODIGO[m]}-{k}"] = _f(np.mean([v[k] for v in vs]))
                 d[f"{nombre}-prom-{n}-{CODIGO[m]}-ms"] = _f(np.mean([v["ms_por_instancia"] for v in vs]), 2)
         for x in res["comparaciones_pareadas"]:
-            k = f"par-{nombre}-{x['distribucion']}-{x['n']}"
+            k = f"par-{nombre}-{x['distribucion']}-{x['n']}-{CODIGO[x['a']]}-{CODIGO[x['b']]}"
             d[k + "-dif"], d[k + "-icmin"], d[k + "-icmax"] = _f(x["diferencia"]), _f(x["ic"][0]), _f(x["ic"][1])
     for nombre in ("tsp", "cvrp", "tsp_tiempo"):
         arch = RES / f"entrenamiento_{nombre}.jsonl"
@@ -448,6 +466,7 @@ def main():
     entrenamiento()
     distribuciones()
     arquitectura()
+    velocidades()
     if tsp:
         gap_vs_n(tsp)
         for n in (20, 50, 100, 200):
@@ -458,10 +477,11 @@ def main():
         mapa_de_calor(tsp)
         greedy_vs_k(tsp)
         tabla_generalizacion(tsp, "generalizacion.tex")
-        tabla_pareada(tsp, "pareada.tex")
+        tabla_pareada(tsp, "pareada.tex", [n for n in (50, 200) if n in _tamanos(tsp)])
     if cvrp:
         cvrp_figura(cvrp)
         tabla_cvrp(cvrp, "cvrp.tex")
+        tabla_pareada(cvrp, "pareada_cvrp.tex", [n for n in (50,) if n in _tamanos(cvrp)])
     tabla_referencia(_cargar("referencia_calidad.json"), "referencia.tex")
     pareto(tiempo)
     tabla_tiempo(tiempo, "tiempo.tex")

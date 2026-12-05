@@ -24,6 +24,8 @@ from .evaluar import DISTRIBUCIONES, KS, RESULTADOS, _tiempo
 TAMANOS = {20: 500, 50: 200, 100: 100}                  # instancias por celda
 REINICIOS = {20: 10, 50: 10, 100: 5}                    # reinicios de ahorros con ruido de la mejor línea base
 SEMILLA_BASE = 5000
+PARES = (("Modelo (mejor de 128)", "Ahorros + búsqueda local"), ("Modelo (mejor de 128) + búsqueda local", "Ahorros + búsqueda local"),
+         ("Modelo (mejor de 128) + búsqueda local", "Ahorros + búsqueda local con reinicios"))
 
 
 def semilla(distribucion, n):
@@ -124,10 +126,9 @@ def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, trabajadores
             c, gaps = celda(modelo, dist, n, cantidad, dev, trabajadores)
             celdas.append(c)
             crudos.update({f"{dist}|{n}|{k}": v.astype("float32") for k, v in gaps.items()})
-            a = f"Modelo (mejor de {KS[-1]}) + búsqueda local"
-            for otro in ("Ahorros + búsqueda local",):
-                comparaciones.append({"distribucion": dist, "n": n, "a": a, "b": otro,
-                                      **estadistica.diferencia_pareada(gaps[a], gaps[otro])})
+            for mod, otro in PARES:
+                comparaciones.append({"distribucion": dist, "n": n, "a": mod, "b": otro,
+                                      **estadistica.diferencia_pareada(gaps[mod], gaps[otro])})
             avisar(f"n={n} {dist} ({time.time() - t:.0f} s): " +
                    ", ".join(f"{k} {v['media']:.2f} %" for k, v in c["metodos"].items()))
     return {"celdas": celdas, "comparaciones_pareadas": comparaciones}, crudos

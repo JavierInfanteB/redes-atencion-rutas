@@ -15,11 +15,10 @@ import matplotlib.pyplot as plt
 
 from . import base, base_cvrp as bc, datos
 from .entrenar import cargar, dispositivo, instancias
-from .evaluar import TAMANOS, semilla
+from .evaluar import TAMANOS, referencia, semilla
 from .evaluar_cvrp import KS
 from .evaluar_cvrp import semilla as semilla_cvrp
 from .figuras import ETIQUETA, FIG, _guardar
-from .referencia import mejor_conocida
 
 COLORES = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#882255", "#44AA99"]
 
@@ -53,7 +52,7 @@ def tsp(dev):
         cantidad = TAMANOS[n]
         p = datos.puntos(dist, n, cantidad, semilla(dist, n), dev)
         d = datos.distancias(p)
-        ref = mejor_conocida(d)
+        ref = referencia(dist, n, cantidad, p, d, dev)          # la misma de la evaluación (guardada)
         r128 = _mejor_de_k(modelo, p, KS[-1], dev)
         gap = (base.longitud(d, r128) - ref) / ref * 100
         i = int((gap - np.percentile(gap.cpu().numpy(), percentil)).abs().argmin())

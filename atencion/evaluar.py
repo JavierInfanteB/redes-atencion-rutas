@@ -23,6 +23,9 @@ RESULTADOS = datos.RAIZ / "resultados"
 TAMANOS = {10: 1000, 20: 1000, 50: 500, 100: 300, 200: 200}         # instancias por celda
 DISTRIBUCIONES = ("uniforme", "agrupada", "variable", "ciudad")
 KS = (16, 128)
+# diferencias pareadas que se reportan: (modelo, línea base) sobre las mismas instancias
+PARES = (("Modelo (greedy)", "2-opt"), ("Modelo (mejor de 16)", "2-opt + Or-opt"), ("Modelo (mejor de 128)", "2-opt + Or-opt"),
+         ("Modelo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt"))
 SEMILLA_BASE = 1000
 
 
@@ -40,15 +43,10 @@ def _tiempo(f, dev):
     return r, time.time() - t
 
 
-def _por_lotes(f, p, lote):
-    return torch.cat([f(p[i:i + lote]) for i in range(0, len(p), lote)])
-
-
 @torch.no_grad()
 def metodos(modelo, p, d, dev, con_ortools=False):
     """{nombre: (largo [B], segundos en total)} de cada método sobre las mismas instancias."""
     B, n, _ = p.shape
-    lote = max(1, min(B, int(4e8 // (n * n * 4 * 8))))
     lote_modelo = lambda K: max(1, min(B, int(6e6 // (K * n))))
     salida = {}
 
@@ -116,10 +114,9 @@ def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, con_ortools=
             c, gaps = celda(modelo, dist, n, cantidad, dev, con_ortools)
             celdas.append(c)
             crudos.update({f"{dist}|{n}|{k}": v.cpu().numpy().astype("float32") for k, v in gaps.items()})
-            mejor_modelo = "Modelo (mejor de 16)"
-            for otro in ("2-opt", "2-opt + Or-opt"):
-                comparaciones.append({"distribucion": dist, "n": n, "a": mejor_modelo, "b": otro,
-                                      **estadistica.diferencia_pareada(gaps[mejor_modelo], gaps[otro])})
+            for mod, otro in PARES:
+                comparaciones.append({"distribucion": dist, "n": n, "a": mod, "b": otro,
+                                      **estadistica.diferencia_pareada(gaps[mod], gaps[otro])})
             avisar(f"n={n} {dist}: " + ", ".join(f"{k} {v['media']:.2f} %" for k, v in c["metodos"].items()))
     return {"celdas": celdas, "comparaciones_pareadas": comparaciones}, crudos
 
