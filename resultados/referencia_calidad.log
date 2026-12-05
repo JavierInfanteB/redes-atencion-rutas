@@ -1,0 +1,9 @@
+{"n": 12, "iteraciones": 100, "contra": "\u00f3ptimo exacto", "gap_medio": 9.89893692349142e-07, "en_el_optimo": 100.0, "maximo": 1.5715362678747624e-05}
+{"n": 12, "iteraciones": 300, "contra": "\u00f3ptimo exacto", "gap_medio": 9.89893692349142e-07, "en_el_optimo": 100.0, "maximo": 1.5715362678747624e-05}
+{"n": 12, "iteraciones": 1000, "contra": "\u00f3ptimo exacto", "gap_medio": 9.89893692349142e-07, "en_el_optimo": 100.0, "maximo": 1.5715362678747624e-05}
+{"n": 20, "iteraciones": 100, "contra": "\u00f3ptimo exacto", "gap_medio": 0.010516263544559479, "en_el_optimo": 99.0, "maximo": 1.5383211374282837}
+{"n": 20, "iteraciones": 300, "contra": "\u00f3ptimo exacto", "gap_medio": 7.867274121053924e-07, "en_el_optimo": 100.0, "maximo": 1.7888778529595584e-05}
+{"n": 20, "iteraciones": 1000, "contra": "\u00f3ptimo exacto", "gap_medio": 7.867274121053924e-07, "en_el_optimo": 100.0, "maximo": 1.7888778529595584e-05}
+{"n": 50, "iteraciones": 600, "contra": "ILS con 5 veces m\u00e1s iteraciones", "gap_medio": 0.08352842181921005, "en_el_optimo": 90.0, "maximo": 3.9515535831451416}
+{"n": 100, "iteraciones": 800, "contra": "ILS con 5 veces m\u00e1s iteraciones", "gap_medio": 0.3649507761001587, "en_el_optimo": 48.0, "maximo": 2.499779224395752}
+{"n": 200, "iteraciones": 1200, "contra": "ILS con 3 veces m\u00e1s iteraciones", "gap_medio": 0.27101677656173706, "en_el_optimo": 24.0, "maximo": 3.2086691856384277}

@@ -1,0 +1,48 @@
+{
+ "tsp": [
+  {
+   "distribucion": "uniforme",
+   "n": 50,
+   "percentil": 50,
+   "greedy": 2.5848021445975977,
+   "ls": 0.6387629027662101
+  },
+  {
+   "distribucion": "agrupada",
+   "n": 100,
+   "percentil": 95,
+   "greedy": 61.29625935245413,
+   "ls": 1.9287528446310764
+  }
+ ],
+ "cvrp": [
+  {
+   "distribucion": "uniforme",
+   "n": 50,
+   "metodo": "Mejor conocida",
+   "vehiculos": 7,
+   "gap": 0.0
+  },
+  {
+   "distribucion": "uniforme",
+   "n": 50,
+   "metodo": "Modelo (mejor de 128)",
+   "vehiculos": 7,
+   "gap": 0.3908872745441272
+  },
+  {
+   "distribucion": "agrupada",
+   "n": 50,
+   "metodo": "Mejor conocida",
+   "vehiculos": 7,
+   "gap": 0.0
+  },
+  {
+   "distribucion": "agrupada",
+   "n": 50,
+   "metodo": "Modelo (mejor de 128)",
+   "vehiculos": 7,
+   "gap": -0.6185978906997347
+  }
+ ]
+}

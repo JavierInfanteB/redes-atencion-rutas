@@ -90,14 +90,15 @@ def cargar_tiempo(dev=None, ruta=None):
 
 
 @torch.no_grad()
-def _rutas_modelo(modelo, p, lam, K, muestrear, C, dev, lote=None):
+def _rutas_modelo(modelo, p, lam, K, muestrear, C, dev, lote=None, con_rasgos=True):
     """Rutas [B, n] del modelo con peso de tiempo `lam`: la única si K = 1, la de menor costo C entre K muestras si no."""
     B, n, _ = p.shape
     lote = lote or max(1, min(B, int(6e6 // (K * n))))
     g = torch.Generator(device=dev).manual_seed(0)
     salida = []
     for i in range(0, B, lote):
-        ruta, _, _ = modelo(p[i:i + lote], K=K, muestrear=muestrear, g=g, rasgos=rasgos(p[i:i + lote], lam[i:i + lote]))
+        ruta, _, _ = modelo(p[i:i + lote], K=K, muestrear=muestrear, g=g,
+                            rasgos=rasgos(p[i:i + lote], lam[i:i + lote]) if con_rasgos else None)
         mejor = largo_matriz(C[i:i + lote], ruta).argmin(1)
         salida.append(ruta[torch.arange(len(mejor), device=dev), mejor])
     return torch.cat(salida)
@@ -119,7 +120,7 @@ def evaluar(modelo, modelo_distancia, n, cantidad, distribucion="uniforme", lamb
         nn_ = base.vecino_mas_cercano(C)
         rutas = {"Vecino más cercano": nn_,
                  "2-opt + Or-opt": base.busqueda_local(C, nn_),
-                 "Modelo de distancia (ignora el tiempo)": _rutas_modelo(modelo_distancia, p, lam, 1, False, C, dev) if modelo_distancia else None,
+                 "Modelo de distancia (ignora el tiempo)": _rutas_modelo(modelo_distancia, p, lam, 1, False, C, dev, con_rasgos=False) if modelo_distancia else None,
                  "Modelo con tiempo (greedy)": _rutas_modelo(modelo, p, lam, 1, False, C, dev)}
         mejor128 = _rutas_modelo(modelo, p, lam, 128, True, C, dev)
         rutas["Modelo con tiempo (mejor de 128)"] = mejor128
