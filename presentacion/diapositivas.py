@@ -42,7 +42,7 @@ class Diapositivas:
     def envolver(self, texto, tam, ancho, peso="normal", primera=0.0):
         """Parte el texto en líneas que caben en `ancho` pulgadas (la primera con `primera` pulgadas ya ocupadas)."""
         lineas, actual, libre = [], "", ancho - primera
-        for palabra in texto.split():
+        for palabra in [w for w in texto.replace(" %", " %").split(" ") if w]:      # el % no se separa de su número
             prueba = (actual + " " + palabra).strip()
             if self._ancho(prueba, tam, peso) <= libre or not actual:
                 actual = prueba

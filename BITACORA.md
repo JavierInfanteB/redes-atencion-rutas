@@ -104,3 +104,18 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
   siguen corrompiendo barras invertidas, así que el LaTeX se edita con la herramienta de edición; una figura flotante sola en
   su página dejaba una página casi vacía (la figura 9 pasó a `[!t]`).
 - **Memoria**: se borró de la memoria la asociación de estos proyectos con rutas entre farmacias; no tienen nada que ver.
+
+## 2026-12-05: presentación reducida a 14 diapositivas
+
+- **Por qué**: Javier pidió que no fueran tantas y que quedara solo lo importante: de dónde salen los datos, qué parámetros se
+  usaron y qué modelo se usó de verdad. Pasó de 22 a 14 diapositivas.
+- **Nuevas**: «El problema y lo que se hizo», «De dónde salen los datos» (entrenamiento, evaluación sintética, cruces de la CDMX,
+  TSPLIB y velocidades sintéticas), «El modelo que se usó» (3 capas, 8 cabezas, 128 dimensiones, capa interna de 512; la cantidad
+  de parámetros se cuenta sobre `atencion/modelo.py`, no a mano) y «Cómo se entrenó» (REINFORCE, K = 16, lotes de 256, Adam
+  3e-4, currículo, pasos y minutos leídos de los registros).
+- **Fundidas**: la referencia y los criterios en «Cómo se mide»; TSP dentro de lo entrenado con «un solo número engaña»;
+  OR-Tools con TSPLIB; las dos evaluaciones cualitativas; conclusiones con limitaciones. Se quitaron la comparación de
+  greedy y mejor de k como diapositiva aparte y las diapositivas de «De dónde se parte» y «Objetivo» (su contenido quedó en la
+  primera).
+- **Trampa de revisión**: las vistas PNG (`--vista`, a 70 ppp) muestran los textos en negrita pegados al texto siguiente, pero
+  en el PDF el espacio está bien; se revisó el PDF real renderizado, no las vistas. El `%` ya no se separa de su número.
