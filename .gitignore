@@ -11,3 +11,7 @@ informe/*.log
 informe/*.out
 informe/*.bbl
 informe/*.blg
+
+# vistas previas de las diapositivas y marcas de las cadenas de ejecución
+presentacion/vista/
+resultados/*.fin

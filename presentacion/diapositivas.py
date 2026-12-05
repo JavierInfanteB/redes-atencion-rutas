@@ -23,7 +23,7 @@ try:
     FUENTE = "Segoe UI"
 except ValueError:
     FUENTE = "DejaVu Sans"
-plt.rcParams.update({"font.family": FUENTE, "pdf.fonttype": 42})
+plt.rcParams.update({"font.family": FUENTE, "pdf.fonttype": 42, "figure.max_open_warning": 0})
 
 
 class Diapositivas:
@@ -102,7 +102,7 @@ class Diapositivas:
             sangria, bx = 0.34, x + 0.4 * nivel
             self.ax.text(bx, y + 0.02, "•" if nivel == 0 else "–", fontsize=t, fontweight="bold", color=AZUL_CLARO if nivel == 0 else GRIS, va="top")
             ancho_linea = ancho - sangria - 0.4 * nivel
-            primera = self._ancho(negrita + " ", t, "bold") if negrita else 0.0
+            primera = self._ancho(negrita, t, "bold") * 1.05 + 0.3 * t / 72 if negrita else 0.0     # + un espacio (la medición lo recorta y subestima la negrita)
             lineas = self.envolver(resto, t, ancho_linea, primera=primera)
             if negrita:
                 self.ax.text(bx + sangria, y, negrita, fontsize=t, fontweight="bold", color=TEXTO, va="top")
