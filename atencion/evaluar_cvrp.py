@@ -7,6 +7,7 @@ líneas base se comprueba contra el óptimo exacto en instancias de 7 clientes (
 
     python -m atencion.evaluar_cvrp           # n = 20, 50 y 100 con las cuatro distribuciones
     python -m atencion.evaluar_cvrp --rapido  # prueba chica
+    python -m atencion.evaluar_cvrp --ortools # agrega OR-Tools, menos instancias (cvrp_ortools.json); entra a la referencia
 """
 import argparse
 import json
@@ -24,6 +25,9 @@ from .evaluar import DISTRIBUCIONES, KS, RESULTADOS, _tiempo
 TAMANOS = {20: 500, 50: 200, 100: 100}                  # instancias por celda
 REINICIOS = {20: 10, 50: 10, 100: 5}                    # reinicios de ahorros con ruido de la mejor línea base
 SEMILLA_BASE = 5000
+TAMANOS_ORTOOLS = {20: 100, 50: 100, 100: 50}           # con OR-Tools cada instancia cuesta segundos de CPU
+LIMITE_ORTOOLS = {20: 2.0, 50: 5.0, 100: 10.0}          # segundos por instancia (búsqueda local guiada)
+PARES_ORTOOLS = (("OR-Tools", "Ahorros + búsqueda local con reinicios"), ("Modelo (mejor de 128) + búsqueda local", "OR-Tools"))
 PARES = (("Modelo (mejor de 128)", "Ahorros + búsqueda local"), ("Modelo (mejor de 128) + búsqueda local", "Ahorros + búsqueda local"),
          ("Modelo (mejor de 128) + búsqueda local", "Ahorros + búsqueda local con reinicios"))
 
@@ -80,7 +84,7 @@ def _modelo(modelo, p, dem, dev):
     return salida, rutas128
 
 
-def celda(modelo, dist, n, cantidad, dev, trabajadores):
+def celda(modelo, dist, n, cantidad, dev, trabajadores, con_ortools=False):
     p, dem = instancias("cvrp", dist, n, cantidad, semilla(dist, n), dev)
     modelo_largos, rutas128 = _modelo(modelo, p, dem, dev)
     D = datos.distancias(p).cpu().numpy().astype(np.float64)
@@ -102,6 +106,10 @@ def celda(modelo, dist, n, cantidad, dev, trabajadores):
     for nombre, (largos, seg) in modelo_largos.items():
         costos[nombre] = largos.cpu().numpy().astype(np.float64)
         ms[nombre] = seg / cantidad * 1000
+    if con_ortools:                                    # entra a la referencia: es la menor de TODAS las soluciones
+        from .ortools_base import ortools_cvrp
+        costos["OR-Tools"], seg = ortools_cvrp(D, dem_np, int(datos.capacidad(n)), LIMITE_ORTOOLS[n], trabajadores)
+        ms["OR-Tools"] = seg / cantidad * 1000
     nombre_ls = f"Modelo (mejor de {KS[-1]}) + búsqueda local"
     ms[nombre_ls] += ms[f"Modelo (mejor de {KS[-1]})"]
     referencia = np.min(np.stack(list(costos.values())), 0)
@@ -115,7 +123,7 @@ def celda(modelo, dist, n, cantidad, dev, trabajadores):
             "ponen_la_referencia_pct": quien, "metodos": filas}, gaps
 
 
-def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, trabajadores=14, avisar=print):
+def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, trabajadores=14, con_ortools=False, avisar=print):
     dev = next(modelo.parameters()).device
     pw, dw = instancias("cvrp", "uniforme", 20, 16, 1, dev)
     _modelo(modelo, pw, dw, dev)                       # calentamiento de CUDA
@@ -123,10 +131,10 @@ def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, trabajadores
     for n, cantidad in tamanos.items():
         for dist in distribuciones:
             t = time.time()
-            c, gaps = celda(modelo, dist, n, cantidad, dev, trabajadores)
+            c, gaps = celda(modelo, dist, n, cantidad, dev, trabajadores, con_ortools)
             celdas.append(c)
             crudos.update({f"{dist}|{n}|{k}": v.astype("float32") for k, v in gaps.items()})
-            for mod, otro in PARES:
+            for mod, otro in PARES + (PARES_ORTOOLS if con_ortools else ()):
                 comparaciones.append({"distribucion": dist, "n": n, "a": mod, "b": otro,
                                       **estadistica.diferencia_pareada(gaps[mod], gaps[otro])})
             avisar(f"n={n} {dist} ({time.time() - t:.0f} s): " +
@@ -138,12 +146,14 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--rapido", action="store_true")
     a.add_argument("--trabajadores", type=int, default=14)
+    a.add_argument("--ortools", action="store_true", help="agrega OR-Tools; menos instancias por celda; guarda en cvrp_ortools.json")
     a.add_argument("--modelo", default=None)
     args = a.parse_args()
     dev = dispositivo()
     modelo = cargar("cvrp", dev, args.modelo)
-    resultado, crudos = evaluar(modelo, {20: 40, 50: 20} if args.rapido else TAMANOS, trabajadores=args.trabajadores)
+    tamanos = {20: 40, 50: 20} if args.rapido else (TAMANOS_ORTOOLS if args.ortools else TAMANOS)
+    resultado, crudos = evaluar(modelo, tamanos, trabajadores=args.trabajadores, con_ortools=args.ortools)
     RESULTADOS.mkdir(exist_ok=True)
-    np.savez_compressed(RESULTADOS / ("cvrp_rapido_gaps.npz" if args.rapido else "cvrp_gaps.npz"), **crudos)
-    (RESULTADOS / ("cvrp_rapido.json" if args.rapido else "cvrp.json")).write_text(
-        json.dumps(resultado, ensure_ascii=False, indent=1), encoding="utf-8")
+    nombre = "cvrp" + ("_ortools" if args.ortools else "") + ("_rapido" if args.rapido else "")
+    np.savez_compressed(RESULTADOS / f"{nombre}_gaps.npz", **crudos)
+    (RESULTADOS / f"{nombre}.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=1), encoding="utf-8")

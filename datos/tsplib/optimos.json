@@ -1,0 +1,9 @@
+{
+ "fuente": "Longitudes óptimas publicadas en TSPLIB (Reinelt), página «Symmetric traveling salesman problem (TSP)», lista de soluciones óptimas (TSP-BEST); todas las instancias son EUC_2D (distancia euclidiana redondeada al entero más cercano).",
+ "optimos": {
+  "eil51": 426, "berlin52": 7542, "st70": 675, "eil76": 538, "pr76": 108159, "rat99": 1211,
+  "kroA100": 21282, "kroB100": 22141, "kroC100": 20749, "kroD100": 21294, "kroE100": 22068,
+  "eil101": 629, "lin105": 14379, "ch130": 6110, "ch150": 6528, "kroA150": 26524, "kroB150": 26130,
+  "kroA200": 29368, "kroB200": 29437
+ }
+}

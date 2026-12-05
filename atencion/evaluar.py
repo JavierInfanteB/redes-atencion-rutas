@@ -6,6 +6,7 @@ los métodos se miden contra ella: gap = (L - L_ref) / L_ref. Se reporta la dist
 
     python -m atencion.evaluar tsp           # todas las celdas de n × distribución
     python -m atencion.evaluar tsp --rapido  # solo n = 20 y 50, para probar
+    python -m atencion.evaluar tsp --ortools # lo mismo con OR-Tools y menos instancias (tsp_ortools.json)
     python -m atencion.evaluar referencia    # qué tan buena es la referencia ILS (no necesita el modelo)
 """
 import argparse
@@ -27,6 +28,11 @@ KS = (16, 128)
 PARES = (("Modelo (greedy)", "2-opt"), ("Modelo (mejor de 16)", "2-opt + Or-opt"), ("Modelo (mejor de 128)", "2-opt + Or-opt"),
          ("Modelo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt"))
 SEMILLA_BASE = 1000
+# Comparación con OR-Tools (propuesta, 3.1): menos instancias por celda porque cada una cuesta segundos de CPU, y un
+# límite de tiempo por instancia que crece con n (búsqueda local guiada, ver ortools_base.py)
+TAMANOS_ORTOOLS = {10: 100, 20: 100, 50: 100, 100: 100, 200: 50}
+LIMITE_ORTOOLS = {10: 0.5, 20: 1.0, 50: 2.0, 100: 4.0, 200: 8.0}        # segundos por instancia
+PARES_ORTOOLS = (("Modelo (mejor de 128) + 2-opt + Or-opt", "OR-Tools"), ("OR-Tools", "2-opt + Or-opt"))
 
 
 def semilla(distribucion, n):
@@ -73,8 +79,8 @@ def metodos(modelo, p, d, dev, con_ortools=False):
             salida[f"Modelo (mejor de {K}) + 2-opt + Or-opt"] = (base.longitud(d, r2), t + t2)
     if con_ortools:
         from .ortools_base import ortools_tsp
-        largos, t = _tiempo(lambda: ortools_tsp(d.cpu()), dev)
-        salida["OR-Tools"] = (largos.to(dev), t)
+        r, seg = ortools_tsp(d.cpu(), LIMITE_ORTOOLS[n])           # seg: suma de lo que tardó cada instancia
+        salida["OR-Tools"] = (base.longitud(d, r.to(dev)), seg)
     return salida
 
 
@@ -108,13 +114,13 @@ def evaluar(modelo, tamanos=TAMANOS, distribuciones=DISTRIBUCIONES, con_ortools=
     celdas, comparaciones, crudos = [], [], {}
     for n in (20, 50):                         # calentamiento: la primera llamada a cada método paga la inicialización de CUDA
         pw = datos.puntos("uniforme", n, 16, 1, dev)
-        metodos(modelo, pw, datos.distancias(pw), dev, con_ortools)
+        metodos(modelo, pw, datos.distancias(pw), dev)
     for n, cantidad in tamanos.items():
         for dist in distribuciones:
             c, gaps = celda(modelo, dist, n, cantidad, dev, con_ortools)
             celdas.append(c)
             crudos.update({f"{dist}|{n}|{k}": v.cpu().numpy().astype("float32") for k, v in gaps.items()})
-            for mod, otro in PARES:
+            for mod, otro in PARES + (PARES_ORTOOLS if con_ortools else ()):
                 comparaciones.append({"distribucion": dist, "n": n, "a": mod, "b": otro,
                                       **estadistica.diferencia_pareada(gaps[mod], gaps[otro])})
             avisar(f"n={n} {dist}: " + ", ".join(f"{k} {v['media']:.2f} %" for k, v in c["metodos"].items()))
@@ -152,7 +158,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("que", choices=("tsp", "referencia"), help="tsp: evalúa el modelo; referencia: qué tan buena es la referencia ILS")
     a.add_argument("--rapido", action="store_true")
-    a.add_argument("--ortools", action="store_true")
+    a.add_argument("--ortools", action="store_true", help="agrega OR-Tools; menos instancias por celda; guarda en tsp_ortools.json")
     a.add_argument("--modelo", default=None)
     args = a.parse_args()
     dev = dispositivo()
@@ -162,8 +168,8 @@ if __name__ == "__main__":
             json.dumps(calidad_de_la_referencia(dev), ensure_ascii=False, indent=1), encoding="utf-8")
     else:
         modelo = cargar("tsp", dev, args.modelo)
-        tamanos = {20: 200, 50: 100} if args.rapido else TAMANOS
+        tamanos = {20: 200, 50: 100} if args.rapido else (TAMANOS_ORTOOLS if args.ortools else TAMANOS)
         resultado, crudos = evaluar(modelo, tamanos, con_ortools=args.ortools)
-        np.savez_compressed(RESULTADOS / ("tsp_rapido_gaps.npz" if args.rapido else "tsp_gaps.npz"), **crudos)
-        (RESULTADOS / ("tsp_rapido.json" if args.rapido else "tsp.json")).write_text(
-            json.dumps(resultado, ensure_ascii=False, indent=1), encoding="utf-8")
+        nombre = "tsp" + ("_ortools" if args.ortools else "") + ("_rapido" if args.rapido else "")
+        np.savez_compressed(RESULTADOS / f"{nombre}_gaps.npz", **crudos)
+        (RESULTADOS / f"{nombre}.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=1), encoding="utf-8")
