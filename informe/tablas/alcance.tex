@@ -2,16 +2,16 @@
 \toprule
 Elemento de la propuesta & Estado & Cómo se cumplió o por qué no \\
 \midrule
-Referencia óptima por instancia con Concorde o LKH & Parcial & Óptimo exacto (Held--Karp) hasta $n=20$; búsqueda local iterada larga para $n>20$. Concorde y LKH no estaban instalados. \\
+Referencia óptima por instancia con Concorde o LKH & Parcial & Óptimo exacto (Held--Karp) hasta $n=20$; búsqueda local iterada larga para $n>20$. Concorde y LKH no se usaron (hay que compilarlos); en TSPLIB sí se mide contra el óptimo publicado. \\
 Gap como distribución completa; media, mediana, media recortada, RIC, P90 y P95 & Cumplido & Todas las celdas de tamaño por distribución. \\
 Intervalos de confianza por \emph{bootstrap} & Cumplido & 10\,000 remuestreos, con 200 a 1\,000 instancias por celda (cientos, no miles). \\
 \emph{Greedy} y mejor de $k$ por separado, con $k$ declarado & Cumplido & \emph{Greedy}, $k=16$ y $k=128$. \\
 Desglose por tamaño y por distribución & Cumplido & $n=10,20,50,100,200$ y cuatro distribuciones. \\
 Entrenar con $n\le 50$ y evaluar con $n=100,200$ y distribuciones no vistas & Cumplido & Entrenamiento solo con uniformes. \\
 Líneas base: vecino más cercano, 2-opt/Or-opt & Cumplido & Además ILS y, en el CVRP, ahorros con búsqueda local. \\
-Línea base OR-Tools & No & No estaba instalado y no se descargó. \\
-Instancias de TSPLIB con óptimos conocidos & No & No se descargaron; la ciudad real son cruces de OpenStreetMap. \\
-Costo bicriterio $\alpha\cdot$distancia $+\ \beta\cdot$tiempo y frente de Pareto & Parcial & Con una matriz de velocidades sintética, no con OSRM ni OpenStreetMap. \\
+Línea base OR-Tools & Cumplido & Búsqueda local guiada con límite de tiempo por instancia, en TSP y CVRP, con menos instancias por celda (Sección~\ref{sec:externos}). \\
+Instancias de TSPLIB con óptimos conocidos & Cumplido & 19 instancias de 51 a 200 ciudades contra su óptimo publicado (Sección~\ref{sec:externos}). La ciudad real son solo las coordenadas de cruces de OpenStreetMap. \\
+Costo bicriterio $\alpha\cdot$distancia $+\ \beta\cdot$tiempo y frente de Pareto & Parcial & Con una matriz de velocidades sintética, no con OSRM, OpenStreetMap ni velocidades de calles reales. \\
 Características de nodo con ventana de tiempo & No & Solo coordenadas y, en el CVRP, demanda. \\
 REINFORCE con línea base de media de muestras y currículo de tamaños & Cumplido & Sin línea base con crítico. \\
 \bottomrule

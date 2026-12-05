@@ -133,9 +133,69 @@ Hay que leer esto con dos cuidados. La referencia es la mejor solución conocida
 \resizebox{\textwidth}{!}{\input{tablas/cvrp}}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{figuras/cvrp_gap.pdf}
 \caption{Gap medio del CVRP contra la mejor solución conocida, por tamaño y distribución, con el intervalo de confianza al 95\,\%.}
 \label{fig:cvrp}
 \end{figure}
+
+\subsection{Contra OR-Tools y en instancias de TSPLIB}
+\label{sec:externos}
+Hasta aquí las referencias son propias: el óptimo exacto, la búsqueda local iterada o la mejor solución conocida entre los métodos. Esta sección agrega un resolvedor externo, OR-Tools, y las instancias estándar de TSPLIB, cuyo óptimo está publicado; su preparación se describe en la Sección~\ref{sec:lineas}. Como OR-Tools cuesta segundos de CPU por instancia, aquí se usan menos instancias por celda que en las secciones anteriores.
+
+\paragraph{OR-Tools en el TSP.} La Tabla~\ref{tab:ortools_tsp} agrega OR-Tools a la evaluación del TSP, promediando las cuatro distribuciones. El gap se mide contra la misma referencia que antes, así que con $n\ge 50$ un gap negativo es posible: OR-Tools mejora a la referencia en \num{tspo-uniforme-50-ort-neg}\,\% de las instancias uniformes con $n=50$. Con $n\le 20$ OR-Tools da el óptimo (gap medio \num{tspo-prom-20-ort-media}\,\%) y con $n=50$ queda a \num{tspo-prom-50-ort-media}\,\%, mejor que el modelo con búsqueda local (\num{tspo-prom-50-k128ls-media}\,\%) y mucho mejor que el 2-opt con Or-opt (\num{tspo-prom-50-ls-media}\,\%). Es el método más preciso del TSP con $n\le 50$, pero a un costo de 2 s de CPU por instancia, contra \num{tspo-uniforme-50-k128ls-ms} ms del modelo con búsqueda local (por instancia, en lote en la GPU): tres órdenes de magnitud. La diferencia pareada entre el modelo con búsqueda local y OR-Tools con $n=50$ y puntos uniformes es de \num{par-tspo-uniforme-50-k128ls-ort-dif} [\num{par-tspo-uniforme-50-k128ls-ort-icmin}, \num{par-tspo-uniforme-50-k128ls-ort-icmax}] puntos, que incluye al cero (Tabla~\ref{tab:pareada_ortools}); con puntos agrupados y de densidad variable sí favorece a OR-Tools. Con $n=100$ y 200, en cambio, los 4 y 8 s por instancia no alcanzan: OR-Tools tiene \num{tspo-prom-100-ort-media}\,\% y \num{tspo-prom-200-ort-media}\,\%, el modelo con búsqueda local lo supera con $n=100$ (\num{tspo-prom-100-k128ls-media}\,\%) y con $n=200$ ninguna diferencia pareada se distingue del cero (Tabla~\ref{tab:pareada_ortools}). El resultado depende entonces del tiempo que se le da a OR-Tools, que con más segundos mejoraría con $n\ge 100$, y el tiempo no es comparable entre plataformas (CPU, una instancia por núcleo, contra GPU en lote).
+
+\paragraph{OR-Tools en el CVRP.} La Tabla~\ref{tab:ortools_cvrp} repite la comparación del CVRP con OR-Tools (2, 5 y 10 s por instancia con $n=20$, 50 y 100). Aquí OR-Tools entra a la mejor solución conocida contra la que se mide, así que los gaps de los demás métodos suben respecto de la Sección~\ref{sec:cvrp}. Con $n=20$ OR-Tools es el mejor método (gap medio \num{cvrpo-prom-20-ort-media}\,\%) y fija la referencia en más del 90\,\% de las instancias, muy por delante de los ahorros con reinicios (\num{cvrpo-prom-20-ahre-media}\,\%) y del modelo con búsqueda local (\num{cvrpo-prom-20-k128ls-media}\,\%): la mejor solución conocida de la evaluación principal quedaba, con $n=20$, a lo más a \num{cvrpo-prom-20-ahre-media}\,\% de lo que alcanza un resolvedor externo. Con $n=50$ y 100 el orden se invierte con el presupuesto dado: el modelo con búsqueda local (\num{cvrpo-prom-50-k128ls-media}\,\% y \num{cvrpo-prom-100-k128ls-media}\,\%) queda por debajo de OR-Tools (\num{cvrpo-prom-50-ort-media}\,\% y \num{cvrpo-prom-100-ort-media}\,\%) y de los ahorros con reinicios (\num{cvrpo-prom-50-ahre-media}\,\% y \num{cvrpo-prom-100-ahre-media}\,\%), por décimas de punto. Con $n=50$ la diferencia pareada del modelo con búsqueda local contra OR-Tools solo se distingue del cero con puntos uniformes (\num{par-cvrpo-uniforme-50-k128ls-ort-dif} [\num{par-cvrpo-uniforme-50-k128ls-ort-icmin}, \num{par-cvrpo-uniforme-50-k128ls-ort-icmax}], Tabla~\ref{tab:pareada_cvrp_ortools}); son diferencias chicas medidas con 100 instancias por celda (50 con $n=100$), poca muestra. Los segundos por instancia son otra cosa: \num{cvrpo-prom-50-k128ls-ms} ms del modelo con búsqueda local (con $n=50$) contra 5\,000 ms de OR-Tools.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Gap (\%) del TSP con OR-Tools incluido: media y percentil 95, promediados sobre las cuatro distribuciones, por tamaño. Son 100 instancias por celda (50 con $n=200$); OR-Tools con 0.5, 1, 2, 4 y 8 s por instancia para $n=10$, 20, 50, 100 y 200.}
+\label{tab:ortools_tsp}
+\resizebox{\textwidth}{!}{\input{tablas/tsp_ortools}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Diferencia pareada de gap (puntos porcentuales) entre el modelo con mejor de 128 más 2-opt y Or-opt y OR-Tools, sobre las mismas instancias, con intervalo de confianza al 95\,\% por \emph{bootstrap}. Un valor negativo favorece al modelo.}
+\label{tab:pareada_ortools}
+{\footnotesize\resizebox{\textwidth}{!}{\input{tablas/pareada_tsp_ortools}}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Gap (\%) del CVRP con OR-Tools incluido en la mejor solución conocida: media y percentil 95, promediados sobre las cuatro distribuciones, por tamaño (100, 100 y 50 instancias por celda).}
+\label{tab:ortools_cvrp}
+\resizebox{\textwidth}{!}{\input{tablas/cvrp_ortools}}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Diferencias pareadas de gap (puntos porcentuales) en el CVRP con $n=50$, con intervalo de confianza al 95\,\% por \emph{bootstrap}. Un valor negativo favorece al primer método.}
+\label{tab:pareada_cvrp_ortools}
+{\footnotesize\resizebox{\textwidth}{!}{\input{tablas/pareada_cvrp_ortools}}}
+\end{table}
+
+\paragraph{TSPLIB.} La Tabla~\ref{tab:tsplib} y la Figura~\ref{fig:tsplib} dan el gap contra el óptimo publicado en \num{tsplib-instancias} instancias de 51 a 200 ciudades, todas más grandes que lo que el modelo vio al entrenar ($n\le 50$). Reproducen lo que mostró la evaluación sintética. El modelo solo falla: tiene un gap medio de \num{tsplib-greedy-media}\,\% con \emph{greedy} y de \num{tsplib-k128-media}\,\% [\num{tsplib-k128-icmin}, \num{tsplib-k128-icmax}] con mejor de 128, con casos de \num{tsplib-rat99-k128}\,\% (rat99) y \num{tsplib-kroA200-k128}\,\% (kroA200); solo en berlin52 queda cerca del óptimo (\num{tsplib-berlin52-k128}\,\%). Con 2-opt y Or-opt encima llega a \num{tsplib-k128ls-media}\,\% [\num{tsplib-k128ls-icmin}, \num{tsplib-k128ls-icmax}], contra \num{tsplib-ls-media}\,\% [\num{tsplib-ls-icmin}, \num{tsplib-ls-icmax}] del 2-opt con Or-opt desde el vecino más cercano. El modelo con búsqueda local es mejor en \num{tsplib-modelo-mejor-que-ls} de las \num{tsplib-instancias} instancias, pero la diferencia pareada (\num{par-tsplib-k128ls-ls-dif} [\num{par-tsplib-k128ls-ls-icmin}, \num{par-tsplib-k128ls-ls-icmax}]) incluye al cero: con instancias reales de este tamaño el modelo no mejora de forma distinguible a la heurística clásica. OR-Tools con 10 s por instancia queda en \num{tsplib-ort10-media}\,\% (con 1 s, \num{tsplib-ort1-media}\,\%) y es mejor que el modelo con búsqueda local en \num{tsplib-ort10-mejor-que-modelo} instancias, con una diferencia pareada (OR-Tools menos modelo con búsqueda local) de \num{par-tsplib-ort10-k128ls-dif} [\num{par-tsplib-ort10-k128ls-icmin}, \num{par-tsplib-ort10-k128ls-icmax}] puntos; el modelo con búsqueda local tarda \num{tsplib-k128ls-seg} s por instancia (una instancia a la vez, no en lote, por eso más que en las secciones anteriores).
+
+Las instancias de TSPLIB sirven además para medir la referencia con el óptimo verdadero. Una corrida de la búsqueda local iterada con el presupuesto de la referencia (800 o 1\,200 iteraciones) queda en promedio a \num{tsplib-ils1-media}\,\% [\num{tsplib-ils1-icmin}, \num{tsplib-ils1-icmax}] del óptimo, y a \num{tsplib-ils-peor-corrida}\,\% en la peor de las 32 corridas; la mejor de las 32 llega a \num{tsplib-ils32-media}\,\% y coincide con el óptimo en \num{tsplib-ils32-optimo}\,\% de las instancias. Es una holgura del mismo orden que la que midió la Sección~\ref{sec:referencia} contra una ILS más larga (\num{ref-50-ils-600-gap}, \num{ref-100-ils-800-gap} y \num{ref-200-ils-1200-gap}\,\% con $n=50$, 100 y 200), y confirma que los gaps con $n>20$ son cotas inferiores que se quedan cortas por unas décimas de punto. Aun así, 19 instancias son pocas y todas con $n\ge 51$, así que esto complementa y no reemplaza la evaluación con cientos de instancias por celda.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Gap (\%) contra el óptimo publicado en las 19 instancias de TSPLIB, con la distancia de TSPLIB (euclidiana redondeada). Todas son más grandes que el entrenamiento ($n\le 50$). ILS (una corrida) es el promedio de 32 corridas con el presupuesto de la referencia.}
+\label{tab:tsplib}
+{\footnotesize\resizebox{\textwidth}{!}{\input{tablas/tsplib}}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figuras/tsplib_gap.pdf}
+\caption{Gap contra el óptimo publicado en cada instancia de TSPLIB (ordenadas por tamaño; bajo cada nombre, $n$). Escala simétrica logarítmica. Las líneas solo unen puntos del mismo método.}
+\label{fig:tsplib}
+\end{figure}
+

@@ -26,6 +26,8 @@ ESTILO = {
     "Modelo (mejor de 128) + 2-opt + Or-opt": ("#000000", "-", "*"),
     "Ahorros": ("#E69F00", "--", "s"), "Ahorros + búsqueda local con reinicios": ("#882255", "--", "P"), "Ahorros + búsqueda local": ("#D55E00", "--", "D"),
     "Modelo (mejor de 128) + búsqueda local": ("#000000", "-", "*"),
+    "OR-Tools": ("#332288", "--", "X"), "OR-Tools (1 s)": ("#88CCEE", "--", "X"), "OR-Tools (10 s)": ("#332288", "--", "X"),
+    "ILS (una corrida)": ("#999933", "--", "P"),
 }
 plt.rcParams.update({"font.size": 8, "axes.titlesize": 9, "axes.labelsize": 8, "legend.fontsize": 7, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.25, "figure.dpi": 150,
@@ -317,6 +319,23 @@ def arquitectura():
     _guardar(fig, "arquitectura.pdf")
 
 
+def tsplib_figura(res, nombre="tsplib_gap.pdf"):
+    """Gap contra el óptimo publicado en cada instancia de TSPLIB (ordenadas por tamaño)."""
+    metodos = ["2-opt + Or-opt", "Modelo (greedy)", "Modelo (mejor de 128)", "Modelo (mejor de 128) + 2-opt + Or-opt",
+               "ILS (una corrida)", "OR-Tools (10 s)"]
+    filas = res["instancias"]
+    fig, ax = plt.subplots(figsize=(6.3, 2.9))
+    for m in metodos:
+        col, ls, mk = _estilo(m)
+        ax.plot(range(len(filas)), [f["metodos"][m]["gap"] for f in filas], color=col, ls=ls, marker=mk, ms=3.5, lw=0.7, label=m)
+    ax.set(ylabel="Gap contra el óptimo publicado (%)", yscale="symlog", ylim=(0, None), xlim=(-0.6, len(filas) - 0.4))
+    ax.set_yticks([0, 1, 2, 5, 10, 20, 50, 100], ["0", "1", "2", "5", "10", "20", "50", "100"])
+    ax.set_xticks(range(len(filas)), [f"{f['nombre']}\n{f['n']}" for f in filas], rotation=90, fontsize=6)
+    fig.tight_layout()
+    _leyenda_abajo(fig, ax, ncol=3)
+    _guardar(fig, nombre)
+
+
 # ---------------------------------------------------------------- tablas ----
 
 def _f(x, d=2):
@@ -367,13 +386,15 @@ def tabla_referencia(r, nombre):
     _escribir(nombre, "\n".join(filas))
 
 
-def tabla_pareada(res, nombre, ns=(50, 200)):
-    """Diferencia de gap medio (modelo menos línea base, sobre las mismas instancias) con su IC al 95 %."""
-    filas = [r"\begin{tabular}{llllr}", r"\toprule", r"$n$ & Distribución & Modelo & Frente a & Diferencia [IC 95\,\%] \\", r"\midrule"]
+def tabla_pareada(res, nombre, ns=(50, 200), solo=None):
+    """Diferencia de gap medio (modelo menos línea base, sobre las mismas instancias) con su IC al 95 %.
+    `solo`: lista de pares (a, b) para dejar solo esas comparaciones (y con los nombres completos de los métodos)."""
+    filas = [r"\begin{tabular}{llllr}", r"\toprule",
+             rf"$n$ & Distribución & {'Modelo' if solo is None else 'Método'} & Frente a & Diferencia [IC 95\,\%] \\", r"\midrule"]
     for n in ns:
         for x in res["comparaciones_pareadas"]:
-            if x["n"] == n:
-                filas.append(f"{n} & {ETIQUETA[x['distribucion']]} & {x['a'].replace('Modelo ', '')} & {x['b']} & "
+            if x["n"] == n and (solo is None or (x["a"], x["b"]) in solo):
+                filas.append(f"{n} & {ETIQUETA[x['distribucion']]} & {x['a'].replace('Modelo ', '') if solo is None else x['a']} & {x['b']} & "
                              f"{_f(x['diferencia'])} [{_f(x['ic'][0])}, {_f(x['ic'][1])}] \\\\")
     filas += [r"\bottomrule", r"\end{tabular}"]
     _escribir(nombre, "\n".join(filas))
@@ -391,6 +412,21 @@ def tabla_cvrp(res, nombre):
             vs = [_celda(res, d, n)["metodos"][m] for d in DISTRIBUCIONES]
             celdas += [_f(np.mean([v["media"] for v in vs])), _f(np.mean([v["p95"] for v in vs]))]
         filas.append(m + " & " + " & ".join(celdas) + r" \\")
+    filas += [r"\bottomrule", r"\end{tabular}"]
+    _escribir(nombre, "\n".join(filas))
+
+
+def tabla_tsplib(res, nombre):
+    """Una fila por instancia (gap contra el óptimo publicado) y al final la media, la mediana y el máximo."""
+    metodos = ["2-opt + Or-opt", "Modelo (greedy)", "Modelo (mejor de 128)", "Modelo (mejor de 128) + 2-opt + Or-opt",
+               "ILS (una corrida)", "OR-Tools (10 s)"]
+    cabecera = ["2-opt + Or-opt", r"Modelo \emph{greedy}", "Modelo ($k=128$)", "Modelo + búsqueda local", "ILS (una corrida)", "OR-Tools (10 s)"]
+    filas = [r"\begin{tabular}{lrr" + "r" * len(metodos) + "}", r"\toprule", "Instancia & $n$ & Óptimo & " + " & ".join(cabecera) + r" \\", r"\midrule"]
+    for f in res["instancias"]:
+        filas.append(f"{f['nombre']} & {f['n']} & {f['optimo']} & " + " & ".join(_f(f["metodos"][m]["gap"]) for m in metodos) + r" \\")
+    filas.append(r"\midrule")
+    for etiqueta, clave in (("Media", "media"), ("Mediana", "mediana"), ("Máximo", "maximo")):
+        filas.append(f"{etiqueta} & & & " + " & ".join(_f(res["resumen"][m][clave]) for m in metodos) + r" \\")
     filas += [r"\bottomrule", r"\end{tabular}"]
     _escribir(nombre, "\n".join(filas))
 
@@ -416,7 +452,8 @@ CODIGO = {"Vecino más cercano": "nn", "2-opt": "dosopt", "Or-opt": "oropt", "2-
           "Ahorros": "ah", "Ahorros + búsqueda local": "ahls", "Ahorros + búsqueda local con reinicios": "ahre",
           "Modelo (mejor de 128) + búsqueda local": "k128ls", "Modelo de distancia (ignora el tiempo)": "dist",
           "Modelo con tiempo (greedy)": "greedy", "Modelo con tiempo (mejor de 128)": "k128",
-          "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt": "k128ls", "Referencia (ILS)": "ref"}
+          "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt": "k128ls", "Referencia (ILS)": "ref",
+          "OR-Tools": "ort", "OR-Tools (1 s)": "ort1", "OR-Tools (10 s)": "ort10", "ILS (una corrida)": "ils1", "ILS (mejor de 32)": "ils32"}
 
 
 def _estadisticas(v):
@@ -428,11 +465,33 @@ def _estadisticas(v):
     return s
 
 
-def numeros(tsp, cvrp, tiempo):
+def numeros_tsplib(res, d):
+    """Cifras de la evaluación con TSPLIB: por método (tsplib-ort10-media), por instancia (tsplib-eil51-ort10) y pareadas."""
+    d["tsplib-instancias"] = str(len(res["instancias"]))
+    for m, v in res["resumen"].items():
+        for k, x in _estadisticas(v).items():
+            d[f"tsplib-{CODIGO[m]}-{k}"] = x
+        d[f"tsplib-{CODIGO[m]}-seg"] = _f(v["segundos_medios"], 3 if v["segundos_medios"] < 0.1 else 2)
+    for f in res["instancias"]:
+        for m, v in f["metodos"].items():
+            d[f"tsplib-{f['nombre']}-{CODIGO[m]}"] = _f(v["gap"])
+        d[f"tsplib-{f['nombre']}-n"], d[f"tsplib-{f['nombre']}-optimo"] = str(f["n"]), str(f["optimo"])
+    d["tsplib-ils-peor-corrida"] = _f(max(max(f["ils_gaps_corridas"]) for f in res["instancias"]))
+    for x in res["comparaciones_pareadas"]:
+        k = f"par-tsplib-{CODIGO[x['a']]}-{CODIGO[x['b']]}"
+        d[k + "-dif"], d[k + "-icmin"], d[k + "-icmax"] = _f(x["diferencia"]), _f(x["ic"][0]), _f(x["ic"][1])
+    d["tsplib-modelo-mejor-que-ls"] = str(sum(f["metodos"]["Modelo (mejor de 128) + 2-opt + Or-opt"]["gap"] < f["metodos"]["2-opt + Or-opt"]["gap"] for f in res["instancias"]))
+    d["tsplib-ort10-mejor-que-modelo"] = str(sum(f["metodos"]["OR-Tools (10 s)"]["gap"] < f["metodos"]["Modelo (mejor de 128) + 2-opt + Or-opt"]["gap"] for f in res["instancias"]))
+
+
+def numeros(tsp, cvrp, tiempo, tsp_o=None, cvrp_o=None, tsplib=None):
     """informe/numeros.tex: una macro por cifra que el texto cita, para que el texto y las tablas salgan de los mismos datos.
-    En el texto: \num{tsp-uniforme-50-ls-media}."""
+    En el texto: \num{tsp-uniforme-50-ls-media}. Las evaluaciones con OR-Tools (menos instancias por celda) usan el prefijo
+    tspo y cvrpo, y la de TSPLIB, tsplib."""
     d = {}
-    for nombre, res in (("tsp", tsp), ("cvrp", cvrp)):
+    if tsplib:
+        numeros_tsplib(tsplib, d)
+    for nombre, res in (("tsp", tsp), ("cvrp", cvrp), ("tspo", tsp_o), ("cvrpo", cvrp_o)):
         if not res:
             continue
         for c in res["celdas"]:
@@ -502,6 +561,7 @@ def numeros(tsp, cvrp, tiempo):
 
 def main():
     tsp, cvrp, tiempo = _cargar(f"tsp{SUFIJO}.json"), _cargar(f"cvrp{SUFIJO}.json"), _cargar(f"tsp_tiempo{SUFIJO}.json")
+    tsp_o, cvrp_o, tsplib = _cargar(f"tsp_ortools{SUFIJO}.json"), _cargar(f"cvrp_ortools{SUFIJO}.json"), _cargar(f"tsplib{SUFIJO}.json")
     entrenamiento()
     distribuciones()
     arquitectura()
@@ -523,10 +583,20 @@ def main():
         cvrp_figura(cvrp)
         tabla_cvrp(cvrp, "cvrp.tex")
         tabla_pareada(cvrp, "pareada_cvrp.tex", [n for n in (50,) if n in _tamanos(cvrp)])
+    if tsp_o:
+        tabla_cvrp(tsp_o, "tsp_ortools.tex")                 # la misma tabla (media y P95 promediados sobre las distribuciones)
+        tabla_pareada(tsp_o, "pareada_tsp_ortools.tex", [n for n in (50, 100, 200) if n in _tamanos(tsp_o)], solo=[("Modelo (mejor de 128) + 2-opt + Or-opt", "OR-Tools")])
+    if cvrp_o:
+        tabla_cvrp(cvrp_o, "cvrp_ortools.tex")
+        tabla_pareada(cvrp_o, "pareada_cvrp_ortools.tex", [n for n in (50,) if n in _tamanos(cvrp_o)],
+                      solo=[("Modelo (mejor de 128) + búsqueda local", "OR-Tools"), ("OR-Tools", "Ahorros + búsqueda local con reinicios")])
+    if tsplib:
+        tsplib_figura(tsplib)
+        tabla_tsplib(tsplib, "tsplib.tex")
     tabla_referencia(_cargar("referencia_calidad.json"), "referencia.tex")
     pareto(tiempo)
     tabla_tiempo(tiempo, "tiempo.tex")
-    numeros(tsp, cvrp, tiempo)
+    numeros(tsp, cvrp, tiempo, tsp_o, cvrp_o, tsplib)
 
 
 if __name__ == "__main__":
