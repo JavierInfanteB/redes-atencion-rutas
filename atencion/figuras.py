@@ -11,6 +11,8 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from . import estadistica
+
 RAIZ = Path(__file__).resolve().parent.parent
 RES, FIG, TAB = RAIZ / "resultados", RAIZ / "informe" / "figuras", RAIZ / "informe" / "tablas"
 SUFIJO = ""                      # "_rapido" para probar con la evaluación chica
@@ -224,22 +226,35 @@ def cvrp_figura(res, nombre="cvrp_gap.pdf"):
 
 
 def pareto(tiempo, nombre="pareto.pdf"):
+    """Distancia media y tiempo medio de cada método para λ de 0 a 1 (n = 50 y 100). Los ejes están ampliados: con una
+    velocidad por nodo el frente es angosto, porque hay que pasar por todos los puntos."""
     if not tiempo:
         return
-    r = next((x for x in tiempo if x["n"] == 50), tiempo[-1])
-    fig, ax = plt.subplots(figsize=(3.6, 2.8))
-    series = {"Referencia (ILS)": ("#000000", "-", "*"), "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt": ("#009E73", "-", "o"),
-              "Modelo de distancia (ignora el tiempo)": ("#D55E00", "--", "s"), "2-opt + Or-opt": ("#E69F00", "--", "D")}
-    for m, (col, ls, mk) in series.items():
-        f = sorted((x for x in r["filas"] if x["metodo"] == m), key=lambda x: x["lambda"])
-        if f:
-            ax.plot([x["distancia_media"] for x in f], [x["tiempo_medio"] for x in f], color=col, ls=ls, marker=mk, ms=4, lw=1,
-                    label=m.replace("Modelo con tiempo (mejor de 128) + 2-opt + Or-opt", "Modelo con tiempo + 2-opt + Or-opt"))
-    for x in sorted((x for x in r["filas"] if x["metodo"] == "Referencia (ILS)"), key=lambda x: x["lambda"]):
-        ax.annotate(f"λ={x['lambda']:g}", (x["distancia_media"], x["tiempo_medio"]), textcoords="offset points", xytext=(4, 4), fontsize=6)
-    ax.set(xlabel="Distancia media del recorrido", ylabel="Tiempo medio de viaje", title=f"Frente de Pareto, n = {r['n']}")
-    ax.legend(frameon=False, loc="upper right")
+    rs = [x for x in tiempo if x["n"] in (50, 100)] or tiempo[-1:]
+    fig, ejes = plt.subplots(1, len(rs), figsize=(6.3, 3.2), squeeze=False)
+    series = {"Referencia (ILS)": ("#000000", "-", "*", "Referencia (ILS)"),
+              "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt": ("#009E73", "-", "o", "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt"),
+              "Modelo con tiempo (mejor de 128)": ("#0072B2", "-", "^", "Modelo con tiempo (mejor de 128)"),
+              "Modelo de distancia (ignora el tiempo)": ("#D55E00", "--", "s", "Modelo de distancia (ignora el tiempo)"),
+              "2-opt + Or-opt": ("#E69F00", "--", "D", "2-opt + Or-opt")}
+    for ax, r in zip(ejes[0], rs):
+        for m, (col, ls, mk, etiqueta) in series.items():
+            f = sorted((x for x in r["filas"] if x["metodo"] == m), key=lambda x: x["lambda"])
+            if not f:
+                continue
+            xs, ys = [x["distancia_media"] for x in f], [x["tiempo_medio"] for x in f]
+            ax.plot(xs, ys, color=col, ls=ls, marker=mk, ms=4, lw=0.9, label=etiqueta)
+            if m in ("Referencia (ILS)", "Modelo con tiempo (mejor de 128) + 2-opt + Or-opt"):
+                for k, (x, y) in ((0, (xs[0], ys[0])), (-1, (xs[-1], ys[-1]))):
+                    ax.annotate(f"λ={f[k]['lambda']:g}", (x, y), textcoords="offset points",
+                                xytext=(-4 if k == 0 else 4, 5 if m == "Referencia (ILS)" else -9), fontsize=6,
+                                ha="right" if k == 0 else "left", color=col)
+        ax.set(xlabel="Distancia media del recorrido", title=f"n = {r['n']}")
+        ax.margins(0.12)
+    ejes[0, 0].set_ylabel("Tiempo medio de viaje")
+    manijas, etiquetas = ejes[0, 0].get_legend_handles_labels()
     fig.tight_layout()
+    fig.legend(manijas, etiquetas, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.17), fontsize=7)
     _guardar(fig, nombre)
 
 
@@ -305,7 +320,7 @@ def arquitectura():
 # ---------------------------------------------------------------- tablas ----
 
 def _f(x, d=2):
-    return f"{x:.{d}f}"
+    return f"{x:.{d}f}".replace("-", "$-$")           # signo menos tipográfico (en modo texto, "-" saldría como guion)
 
 
 def _escribir(nombre, texto):
@@ -408,7 +423,7 @@ CODIGO = {"Vecino más cercano": "nn", "2-opt": "dosopt", "Or-opt": "oropt", "2-
 def _estadisticas(v):
     s = {"media": _f(v["media"]), "icmin": _f(v["ic_media"][0]), "icmax": _f(v["ic_media"][1]), "mediana": _f(v["mediana"]),
          "recortada": _f(v["media_recortada"]), "iqr": _f(v["iqr"]), "p90": _f(v["p90"]), "p95": _f(v["p95"]), "max": _f(v["maximo"], 1),
-         "optimo": _f(v["en_el_optimo"], 0)}
+         "optimo": _f(v["en_el_optimo"], 0), "neg": _f(v.get("gap_negativo", 0), 0)}
     if "ms_por_instancia" in v:
         s["ms"] = _f(v["ms_por_instancia"], 2) if v["ms_por_instancia"] >= 0.1 else _f(v["ms_por_instancia"], 3)
     return s
@@ -443,12 +458,37 @@ def numeros(tsp, cvrp, tiempo):
             k = nombre.replace("_", "-")
             d[f"entren-{k}-pasos"], d[f"entren-{k}-min"] = str(filas[-1]["paso"]), _f(filas[-1]["segundos"] / 60, 0)
             for kk in ("gap_val", "largo_val", "costo_val_lambda_0.5"):
-                if kk in filas[-1]:
+                if kk in filas[-1]:                     # la primera que exista: el TSP trae gap_val y largo_val
                     d[f"entren-{k}-final"] = _f(filas[-1][kk], 2)
+                    break
+            if "largo_val" in filas[-1]:
+                d[f"entren-{k}-largo"] = _f(filas[-1]["largo_val"], 2)
+            clave = next((kk for kk in ("gap_val", "largo_val", "costo_val_lambda_0.5") if kk in filas[-1]), None)
+            for n in sorted({f["n"] for f in filas}):                       # primer y último valor de validación de cada etapa
+                etapa = [f[clave] for f in filas if f["n"] == n]
+                d[f"entren-{k}-n{n}-primero"], d[f"entren-{k}-n{n}-ultimo"] = _f(etapa[0], 2), _f(etapa[-1], 2)
+    rutas = _cargar("rutas_cualitativas.json") or {"tsp": [], "cvrp": []}
+    for k, x in enumerate(rutas["tsp"]):
+        d[f"rutas-tsp-{k}-greedy"], d[f"rutas-tsp-{k}-ls"] = _f(x["greedy"], 1), _f(x["ls"], 1)
+    for x in rutas["cvrp"]:
+        met = "ref" if x["metodo"].startswith("Mejor") else "modelo"
+        d[f"rutas-cvrp-{x['distribucion']}-{met}-vehiculos"], d[f"rutas-cvrp-{x['distribucion']}-{met}-gap"] = str(x["vehiculos"]), _f(abs(x["gap"]), 1)
     for x in (_cargar("referencia_calidad.json") or []):
         pref = f"ref-{x['n']}-{'exacto' if 'exacto' in x['contra'] else 'ils'}-{x['iteraciones']}"
         d[pref + "-gap"], d[pref + "-optimo"], d[pref + "-max"] = _f(x["gap_medio"], 3), _f(x["en_el_optimo"], 0), _f(x["maximo"], 2)
+    crudos = RES / f"tsp_tiempo{SUFIJO}_gaps.npz"
+    pares = (("Modelo con tiempo (mejor de 128)", "Modelo de distancia (ignora el tiempo)", "k128-dist"),
+             ("Modelo con tiempo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt", "k128ls-ls"))
     for r in (tiempo or []):
+        if crudos.exists():                                   # diferencias pareadas del costo entre el modelo con tiempo y las líneas base
+            z = np.load(crudos)
+            for lam in sorted({x["lambda"] for x in r["filas"]}):
+                for a_, b_, cod in pares:
+                    ka, kb = f"{r['n']}|{lam}|{a_}", f"{r['n']}|{lam}|{b_}"
+                    if ka in z.files and kb in z.files:
+                        q = estadistica.diferencia_pareada(z[ka], z[kb])
+                        pref = f"tiempo-par-{r['n']}-{f'{lam:g}'.replace('.', '')}-{cod}"
+                        d[pref + "-dif"], d[pref + "-icmin"], d[pref + "-icmax"] = _f(q["diferencia"]), _f(q["ic"][0]), _f(q["ic"][1])
         for x in r["filas"]:
             lam = f"{x['lambda']:g}".replace(".", "")
             k = f"tiempo-{r['n']}-{lam}-{CODIGO[x['metodo']]}"
@@ -473,6 +513,8 @@ def main():
             if n in _tamanos(tsp):
                 distribucion_gap(tsp, n, f"distribucion_gap_n{n}.pdf")
                 tabla_estadisticas(tsp, "uniforme", n, f"estadisticas_n{n}.tex")
+        if 50 in _tamanos(tsp):
+            tabla_estadisticas(tsp, "agrupada", 50, "estadisticas_agrupada_n50.tex")
         calidad_tiempo(tsp)
         mapa_de_calor(tsp)
         greedy_vs_k(tsp)
