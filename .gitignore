@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+# cachés que se regeneran: referencias por instancia y pruebas chicas
+resultados/ref/
+resultados/*_rapido*
+resultados/ref_validacion_*.pt
+informe/prueba/
+# archivos de compilación de LaTeX
+informe/*.aux
+informe/*.log
+informe/*.out
+informe/*.bbl
+informe/*.blg
