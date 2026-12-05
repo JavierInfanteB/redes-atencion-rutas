@@ -54,6 +54,21 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
   corrompían en esta consola; los textos de LaTeX se editaron con la herramienta de edición, no con scripts.
 - **Sin descargas** (OR-Tools, TSPLIB, LKH, Concorde, MiKTeX, python-pptx): no se aprobaron.
 
+## 2026-12-05: informe compilado y maquetación
+
+- **Compilación**: con Tectonic 0.17 (binario oficial de GitHub, sin instalar nada en el sistema) se compiló por primera vez el
+  informe desde el contenido del zip de Overleaf: 18 páginas, sin errores, sin citas ni referencias sin resolver, un solo aviso
+  de caja vacía en la tabla de alcance. `informe/informe.pdf` queda en el repo.
+- **Defecto encontrado al verlo**: todas las figuras y tablas estaban con `[t]`, así que se acumulaban después de las
+  referencias (tablas 7 y 8 en medio de la bibliografía). Ahora `[!htbp]` y `placeins` con `[section]` (no pasan de una
+  sección a otra) más un `\FloatBarrier` antes de la bibliografía.
+- **Tabla 5** salía en letra diminuta (diez columnas reducidas con `resizebox`); ahora cada celda trae «modelo + búsqueda local /
+  2-opt con Or-opt» y cabe a tamaño normal. Las cifras no cambian.
+- **Figura 12**: más espacio entre filas, para que los títulos de tres líneas no toquen el eje de arriba. Se regeneró la
+  presentación para que use la misma imagen; los resultados (`resultados/*.json`) quedaron idénticos.
+- **Lo que no se pudo comprobar**: Tectonic usa XeTeX y Overleaf pdfLaTeX; el contenido es el mismo y no usa nada propio de un
+  motor, pero la paginación puede variar un poco.
+
 ## 2026-12-05: cuaderno de Jupyter
 
 - **Qué**: `Redes_Atencion_Rutas.ipynb`, para ver cómo corre el código: carga los modelos de `modelos/`, arma rutas del TSP

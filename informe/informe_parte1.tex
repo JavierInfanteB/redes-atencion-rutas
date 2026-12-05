@@ -27,7 +27,7 @@ Esa evaluación suele reportar un solo número, el gap medio sobre instancias un
 \subsection{Datos}
 Todo sale de semillas fijas y es reproducible. Se usan cuatro distribuciones de puntos en el cuadrado unitario (Figura~\ref{fig:distribuciones}): \emph{uniforme}; \emph{agrupada}, con 3 a 8 grupos gaussianos de ancho 0.03 a 0.08; \emph{densidad variable}, con 30\,\% de fondo uniforme y 70\,\% repartido en tres zonas densas de anchos entre 0.02 y 0.15; y \emph{ciudad}, con cruces reales de calles de la Ciudad de México tomados de OpenStreetMap \citep{haklay2008openstreetmap} (datos \copyright{} colaboradores de OpenStreetMap, licencia ODbL): una muestra fija de 5\,000 cruces, escalada al cuadrado unitario sin deformarla, de la que cada instancia toma $n$ al azar. En el CVRP el depósito es el primer punto generado. El entrenamiento usa solo puntos uniformes con $n\le 50$, generados en cada paso; las otras tres distribuciones y los tamaños $n=100$ y $200$ solo aparecen en la evaluación.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/distribuciones.pdf}
 \caption{Una instancia de $n=100$ de cada distribución de puntos.}
@@ -41,7 +41,7 @@ El \textbf{decodificador} arma la ruta paso a paso. En cada paso forma un contex
 
 Se pueden armar $K$ rutas por instancia a la vez, de dos maneras: \emph{greedy} (en cada paso el nodo más probable, una sola ruta) y \emph{muestreo} (en cada paso un nodo según la distribución, $K$ rutas distintas). El muestreo sirve para entrenar y para la decodificación de mejor de $k$ (se queda con la más corta de $k$ rutas).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/arquitectura.pdf}
 \caption{Esquema del modelo: codificador de atención sobre el grafo completo y decodificador autorregresivo.}

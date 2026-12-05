@@ -17,6 +17,7 @@
 \usepackage{pifont}% http://ctan.org/pkg/pifont
 \usepackage{graphicx}
 \usepackage{subcaption}
+\usepackage[section]{placeins} % las figuras y tablas no pasan de una sección a la siguiente
 \newcommand{\cmark}{\ding{51}}%
 \newcommand{\xmark}{\ding{55}}%
 \input{numeros} % cifras del texto, generadas por el código (atencion/figuras.py)
@@ -45,6 +46,7 @@ Se estudia un modelo de atención sobre grafos que construye rutas para el probl
 
 \input{informe_conclusiones}
 
+\FloatBarrier
 \bibliographystyle{agsm}
 \bibliography{references}
 

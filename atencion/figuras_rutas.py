@@ -74,7 +74,7 @@ def tsp(dev):
             largo = float(base.longitud(d1, r))
             _dibujar_tsp(ax, p1[0].cpu().numpy(), r[0].cpu(), f"{nombre}\nlargo {largo:.3f} ({(largo / largo_ref - 1) * 100:+.1f} %)")
         ejes[fila, 0].set_ylabel(f"{ETIQUETA[dist]}, n = {n}\n(gap {'mediano' if percentil == 50 else 'del percentil %d' % percentil} del modelo)", fontsize=7)
-    fig.tight_layout()
+    fig.tight_layout(h_pad=2.2)                                       # los títulos de tres líneas no deben tocar el eje de arriba
     _guardar(fig, "rutas_tsp.pdf")
 
 

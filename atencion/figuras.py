@@ -344,15 +344,14 @@ def tabla_estadisticas(res, dist, n, nombre):
 def tabla_generalizacion(res, nombre):
     ns = _tamanos(res)
     m_a, m_b = "Modelo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt"
-    filas = [r"\begin{tabular}{l" + "rr" * len(ns) + "}", r"\toprule",
-             " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{$n={n}$}}" for n in ns) + r" \\",
-             "Distribución & " + " & ".join("Modelo + LS & 2-opt + Or-opt" for _ in ns) + r" \\", r"\midrule"]
+    filas = [r"\begin{tabular}{l" + "c" * len(ns) + "}", r"\toprule",
+             "Distribución & " + " & ".join(f"$n={n}$" for n in ns) + r" \\", r"\midrule"]
     for d in DISTRIBUCIONES:
         celdas = []
         for n in ns:
             c = _celda(res, d, n)
             va, vb = c["metodos"][m_a], c["metodos"][m_b]
-            celdas += [f"{_f(va['media'])}", f"{_f(vb['media'])}"]
+            celdas.append(f"{_f(va['media'])} / {_f(vb['media'])}")           # modelo con búsqueda local / 2-opt con Or-opt
         filas.append(ETIQUETA[d] + " & " + " & ".join(celdas) + r" \\")
     filas += [r"\bottomrule", r"\end{tabular}"]
     _escribir(nombre, "\n".join(filas))

@@ -65,6 +65,7 @@ El informe se compila con LaTeX (`pdflatex`, `bibtex`, `pdflatex`, `pdflatex`) d
 a Overleaf con `informe.tex` como documento principal (`informe_parte*.tex` y `informe_conclusiones.tex` son sus secciones;
 `numeros.tex` y `tablas/` los genera `atencion/figuras.py`). Sin LaTeX a la mano, `python informe/verificar.py` revisa
 llaves, entornos, citas, referencias cruzadas, figuras y cifras, y que el resumen tenga menos de 300 palabras.
+`informe/informe.pdf` es el informe ya compilado (Tectonic 0.17, 18 páginas, sin errores ni referencias sin resolver).
 
 ## Resultados en una línea
 

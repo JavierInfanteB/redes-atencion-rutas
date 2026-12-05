@@ -5,7 +5,7 @@ Todas las cifras de esta sección salen de los archivos de resultados que deja e
 \label{sec:entrenamiento}
 La Figura~\ref{fig:entrenamiento} muestra la validación durante el entrenamiento. En el TSP el gap en validación (\emph{greedy}, 300 instancias uniformes) baja dentro de cada etapa y sube al pasar a un $n$ mayor, porque el modelo se enfrenta a un problema más grande: \num{entren-tsp-n10-primero}\,\% a \num{entren-tsp-n10-ultimo}\,\% con $n=10$, \num{entren-tsp-n20-primero}\,\% a \num{entren-tsp-n20-ultimo}\,\% con $n=20$, y \num{entren-tsp-n50-primero}\,\% a \num{entren-tsp-n50-ultimo}\,\% con $n=50$, tras \num{entren-tsp-pasos} pasos en total (\num{entren-tsp-min} minutos). En el CVRP la gráfica muestra el recorrido medio de validación, que sube con $n$ por construcción; dentro de cada etapa baja poco (con $n=50$, de \num{entren-cvrp-n50-primero} a \num{entren-cvrp-n50-ultimo} en \num{entren-cvrp-pasos} pasos en total y \num{entren-cvrp-min} minutos), así que esa curva no basta para juzgar el modelo y la calidad se mide contra las líneas base en la Sección~\ref{sec:cvrp}. El modelo de distancia y tiempo, con $\lambda=0.5$, pasa de \num{entren-tsp-tiempo-n50-primero} a \num{entren-tsp-tiempo-n50-ultimo} de costo medio con $n=50$ en \num{entren-tsp-tiempo-min} minutos.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/entrenamiento.pdf}
 \caption{Validación durante el entrenamiento. Las líneas punteadas verticales marcan el cambio de etapa del currículo. Izquierda: gap del TSP contra la referencia, con escala logarítmica. Derecha: recorrido medio del CVRP.}
@@ -16,7 +16,7 @@ La Figura~\ref{fig:entrenamiento} muestra la validación durante el entrenamient
 \label{sec:referencia}
 Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene medir cuánto vale la referencia (Tabla~\ref{tab:referencia}). Con $n=12$ y $n=20$ la búsqueda local iterada (ILS) alcanza el óptimo exacto en \num{ref-20-exacto-300-optimo}\,\% de 300 instancias con 300 iteraciones o más (con 100 iteraciones, \num{ref-20-exacto-100-optimo}\,\%, y en la peor el gap es de \num{ref-20-exacto-100-max}\,\%). Con $n=50$, 100 y 200 se compara contra una ILS con 3 a 5 veces más iteraciones, que es una cota inferior de lo que le falta a la referencia: con $n=50$ la referencia queda a \num{ref-50-ils-600-gap}\,\% y coincide en \num{ref-50-ils-600-optimo}\,\% de las instancias; con $n=100$ queda a \num{ref-100-ils-800-gap}\,\% (coincide en \num{ref-100-ils-800-optimo}\,\%); con $n=200$, a \num{ref-200-ils-1200-gap}\,\% (coincide en \num{ref-200-ils-1200-optimo}\,\%). La referencia es entonces muy buena con $n\le 50$ y deja una holgura de unas décimas de punto con $n=100$ y 200. Por eso los gaps medidos con $n\ge 100$ son cotas inferiores de los reales y algunos métodos tienen gaps negativos en una parte de las instancias (con $n=100$ uniforme, el modelo con 2-opt y Or-opt supera a la referencia en \num{tsp-uniforme-100-k128ls-neg}\,\% de ellas).
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Calidad de la referencia del TSP: cuánto queda por encima del óptimo exacto ($n\le 20$) o de una ILS con más iteraciones ($n\ge 50$). Instancias uniformes: 300 con $n=12$ y 20, y 200, 100 y 50 con $n=50$, 100 y 200.}
@@ -28,7 +28,7 @@ Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene me
 \label{sec:tsp}
 \paragraph{Dentro de la distribución de entrenamiento.} La Tabla~\ref{tab:n50} reporta la distribución del gap con $n=50$ y puntos uniformes, el tamaño y la distribución del entrenamiento. El modelo con decodificación \emph{greedy} tiene media \num{tsp-uniforme-50-greedy-media} [\num{tsp-uniforme-50-greedy-icmin}, \num{tsp-uniforme-50-greedy-icmax}]\,\%, mejor que el 2-opt (\num{tsp-uniforme-50-dosopt-media}\,\%); la diferencia pareada (modelo menos 2-opt, sobre las mismas instancias) es de \num{par-tsp-uniforme-50-greedy-dosopt-dif} [\num{par-tsp-uniforme-50-greedy-dosopt-icmin}, \num{par-tsp-uniforme-50-greedy-dosopt-icmax}] puntos, y un valor negativo favorece al modelo. Con mejor de 16 rutas baja a \num{tsp-uniforme-50-k16-media}\,\% y supera al 2-opt con Or-opt (\num{tsp-uniforme-50-ls-media}\,\%) con una diferencia pareada de \num{par-tsp-uniforme-50-k16-ls-dif} [\num{par-tsp-uniforme-50-k16-ls-icmin}, \num{par-tsp-uniforme-50-k16-ls-icmax}] puntos; con mejor de 128 llega a \num{tsp-uniforme-50-k128-media}\,\%, y con 2-opt y Or-opt encima, a \num{tsp-uniforme-50-k128ls-media}\,\% (mediana \num{tsp-uniforme-50-k128ls-mediana}\,\%, \num{tsp-uniforme-50-k128ls-optimo}\,\% de las instancias en el óptimo de la referencia o por debajo). Con $n=50$ el modelo con \emph{greedy} supera al 2-opt y, con mejor de 16 rutas o más, al 2-opt con Or-opt (Tabla~\ref{tab:n50}), y la cola de la distribución es moderada: el percentil 95 del modelo \emph{greedy} es \num{tsp-uniforme-50-greedy-p95}\,\%, menos de tres veces su media, contra \num{tsp-uniforme-50-nn-p95}\,\% del vecino más cercano.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Distribución del gap (\%) en el TSP con $n=50$ y puntos uniformes (500 instancias): media con intervalo de confianza al 95\,\%, mediana, media recortada al 10\,\% por cola, rango intercuartílico (RIC), percentiles 90 y 95, y milisegundos por instancia en un lote en la GPU.}
@@ -38,7 +38,7 @@ Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene me
 
 \paragraph{Lo que oculta la media.} Con $n=10$ el modelo \emph{greedy} tiene un gap medio de \num{tsp-uniforme-10-greedy-media}\,\%, pero su mediana es \num{tsp-uniforme-10-greedy-mediana}\,\% (\num{tsp-uniforme-10-greedy-optimo}\,\% de las instancias en el óptimo), su percentil 95 es \num{tsp-uniforme-10-greedy-p95}\,\% y su peor instancia, \num{tsp-uniforme-10-greedy-max}\,\%: casi siempre es excelente y en unas pocas se equivoca bastante, y ninguna de las dos cosas se ve en el promedio. Algo parecido pasa con puntos agrupados (Tabla~\ref{tab:agrupada}): con $n=50$ el modelo \emph{greedy} tiene media \num{tsp-agrupada-50-greedy-media}\,\%, pero mediana \num{tsp-agrupada-50-greedy-mediana}\,\%, media recortada \num{tsp-agrupada-50-greedy-recortada}\,\% y percentil 95 de \num{tsp-agrupada-50-greedy-p95}\,\%, con un máximo de \num{tsp-agrupada-50-greedy-max}\,\%. La cola derecha, más que el centro, es lo que separa al modelo de las líneas base en esa distribución, y la Figura~\ref{fig:distribucion_n50} la muestra para las cuatro distribuciones.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Igual que la Tabla~\ref{tab:n50}, con puntos agrupados, que no se vieron al entrenar ($n=50$, 500 instancias).}
@@ -46,7 +46,7 @@ Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene me
 \resizebox{\textwidth}{!}{\input{tablas/estadisticas_agrupada_n50}}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/distribucion_gap_n50.pdf}
 \caption{Gap por instancia con $n=50$ en las cuatro distribuciones de puntos. Cada caja va del primer al tercer cuartil con la mediana en el centro y los bigotes llegan a los percentiles 5 y 95. Escala simétrica logarítmica.}
@@ -55,14 +55,14 @@ Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene me
 
 \paragraph{Contra el tamaño.} La Figura~\ref{fig:gap_vs_n} resume el gap medio por tamaño y distribución. Con $n\le 50$ el modelo con mejor de 128 más 2-opt y Or-opt es el mejor de todos los métodos evaluados en las cuatro distribuciones, salvo con $n=10$ en puntos uniformes y agrupados, donde empata con el Or-opt solo (gaps de centésimas de punto). Con $n=100$ y 200, en cambio, el modelo solo se queda muy atrás del 2-opt con Or-opt: con $n=200$ y puntos uniformes la Tabla~\ref{tab:n200} da \num{tsp-uniforme-200-greedy-media}\,\% para el modelo \emph{greedy} y \num{tsp-uniforme-200-k128-media}\,\% para el de mejor de 128, contra \num{tsp-uniforme-200-ls-media}\,\% del 2-opt con Or-opt. Y combinado con la búsqueda local queda parejo con ella: \num{tsp-uniforme-200-k128ls-media}\,\% contra \num{tsp-uniforme-200-ls-media}\,\% (diferencia pareada \num{par-tsp-uniforme-200-k128ls-ls-dif} [\num{par-tsp-uniforme-200-k128ls-ls-icmin}, \num{par-tsp-uniforme-200-k128ls-ls-icmax}], que incluye al cero).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/gap_vs_n.pdf}
 \caption{Gap medio con su intervalo de confianza al 95\,\% contra el número de puntos, en las cuatro distribuciones (escala logarítmica en ambos ejes). El entrenamiento solo vio puntos uniformes con $n\le 50$.}
 \label{fig:gap_vs_n}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Igual que la Tabla~\ref{tab:n50}, con $n=200$ y puntos uniformes (200 instancias), cuatro veces el tamaño máximo del entrenamiento.}
@@ -74,7 +74,7 @@ Como no hay un resolvedor exacto para $n>20$, antes de leer los gaps conviene me
 \label{sec:greedy}
 La Figura~\ref{fig:greedy_vs_k} separa la decodificación \emph{greedy} (una ruta) de la de mejor de $k$ (la más corta de $k$ muestreadas). Con $n\le 50$ muestrear ayuda de manera sostenida: con $n=50$ el gap medio baja de \num{tsp-uniforme-50-greedy-media}\,\% con una ruta a \num{tsp-uniforme-50-k16-media}\,\% con $k=16$ y \num{tsp-uniforme-50-k128-media}\,\% con $k=128$, a cambio de pasar de \num{tsp-uniforme-50-greedy-ms} a \num{tsp-uniforme-50-k128-ms} ms por instancia. Con $n=100$ la ganancia casi desaparece (\num{tsp-uniforme-100-greedy-media}\,\% con \emph{greedy}, \num{tsp-uniforme-100-k16-media}\,\% con $k=16$, \num{tsp-uniforme-100-k128-media}\,\% con $k=128$) y con $n=200$ se invierte: \num{tsp-uniforme-200-greedy-media}\,\% con \emph{greedy}, pero \num{tsp-uniforme-200-k16-media}\,\% y \num{tsp-uniforme-200-k128-media}\,\% al muestrear. Fuera de la distribución de entrenamiento la distribución de probabilidad del modelo es mala: lo más probable (\emph{greedy}) funciona mejor que sacar rutas de ella, y repartir más cómputo en muestras no arregla eso. Con puntos agrupados el cambio llega antes: con $n=50$ muestrear todavía ayuda un poco (\num{tsp-agrupada-50-greedy-media}\,\% con \emph{greedy} y \num{tsp-agrupada-50-k128-media}\,\% con $k=128$, Tabla~\ref{tab:agrupada}), pero con $n=100$ ya empeora (\num{tsp-agrupada-100-greedy-media}\,\%, \num{tsp-agrupada-100-k16-media}\,\% y \num{tsp-agrupada-100-k128-media}\,\% con $k=1$, 16 y 128).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.62\textwidth]{figuras/greedy_vs_k.pdf}
 \caption{Gap medio con puntos uniformes contra el número $k$ de rutas muestreadas ($k=1$ es \emph{greedy}), por tamaño.}
@@ -83,7 +83,7 @@ La Figura~\ref{fig:greedy_vs_k} separa la decodificación \emph{greedy} (una rut
 
 La Figura~\ref{fig:calidad_tiempo} pone calidad contra tiempo. Con $n=50$ el modelo domina a las líneas base: con $k=16$ da mejor gap que el 2-opt con Or-opt (\num{tsp-uniforme-50-k16-media}\,\% contra \num{tsp-uniforme-50-ls-media}\,\%) en menos tiempo (\num{tsp-uniforme-50-k16-ms} contra \num{tsp-uniforme-50-ls-ms} ms por instancia), y el modelo con \emph{greedy} es mejor que el 2-opt (\num{tsp-uniforme-50-greedy-media}\,\% contra \num{tsp-uniforme-50-dosopt-media}\,\%) a un tiempo parecido. Con $n=200$ la situación es la contraria: el 2-opt con Or-opt (\num{tsp-uniforme-200-ls-media}\,\% en \num{tsp-uniforme-200-ls-ms} ms) es mejor y más rápido que cualquier variante del modelo solo, y el modelo con búsqueda local gasta \num{tsp-uniforme-200-k128ls-ms} ms para igualarlo. Los milisegundos son de las implementaciones propias por lotes, no de código en C, y sirven para ordenar los métodos de este trabajo entre sí.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/calidad_tiempo.pdf}
 \caption{Gap medio contra milisegundos por instancia (lote en la GPU) con puntos uniformes, para $n=50$ y $n=200$. Ambas escalas son logarítmicas; el mejor lugar es abajo a la izquierda.}
@@ -96,22 +96,22 @@ La Figura~\ref{fig:generalizacion} y la Tabla~\ref{tab:generalizacion} cruzan el
 
 La búsqueda local corrige casi todo. El modelo con mejor de 128 y 2-opt y Or-opt supera al 2-opt con Or-opt desde el vecino más cercano en las cuatro distribuciones con $n\le 100$ (Tabla~\ref{tab:generalizacion}). Con $n=200$ las diferencias se reducen a décimas de punto (Tabla~\ref{tab:pareada}): el intervalo pareado incluye al cero con puntos uniformes (\num{par-tsp-uniforme-200-k128ls-ls-dif} [\num{par-tsp-uniforme-200-k128ls-ls-icmin}, \num{par-tsp-uniforme-200-k128ls-ls-icmax}]) y con densidad variable, y favorece al modelo con puntos agrupados (\num{par-tsp-agrupada-200-k128ls-ls-dif} [\num{par-tsp-agrupada-200-k128ls-ls-icmin}, \num{par-tsp-agrupada-200-k128ls-ls-icmax}]), donde el 2-opt con Or-opt desde el vecino más cercano queda peor, y, por poco, con la ciudad. Es decir, fuera de la distribución de entrenamiento el trabajo lo hace sobre todo la búsqueda local y no la red; el modelo aporta poco como punto de partida y cuesta alrededor de cuatro veces más tiempo (con $n=200$ uniforme, \num{tsp-uniforme-200-k128ls-ms} contra \num{tsp-uniforme-200-ls-ms} ms por instancia).
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/generalizacion.pdf}
 \caption{Gap medio (\%) por tamaño y distribución, para el 2-opt con Or-opt, el modelo (mejor de 128) y el modelo seguido de 2-opt y Or-opt. Las filas son distribuciones y las columnas tamaños; el entrenamiento solo vio la primera fila hasta $n=50$.}
 \label{fig:generalizacion}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Gap medio (\%) del modelo (mejor de 128) con 2-opt y Or-opt, contra el 2-opt con Or-opt desde el vecino más cercano, por tamaño y distribución.}
+\caption{Gap medio (\%) por tamaño y distribución. Cada celda muestra el modelo (mejor de 128) con 2-opt y Or-opt, una barra y el 2-opt con Or-opt desde el vecino más cercano.}
 \label{tab:generalizacion}
-\resizebox{\textwidth}{!}{\input{tablas/generalizacion}}
+\input{tablas/generalizacion}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Diferencias pareadas de gap (puntos porcentuales) entre el modelo y una línea base sobre las mismas instancias, con intervalo de confianza al 95\,\% por \emph{bootstrap}. Un valor negativo favorece al modelo.}
@@ -125,7 +125,7 @@ La Tabla~\ref{tab:cvrp} promedia, sobre las cuatro distribuciones, el gap de cad
 
 Hay que leer esto con dos cuidados. La referencia es la mejor solución conocida entre todos los métodos, incluido el modelo con búsqueda local, así que un método que fija la referencia tiene gap cero en esa instancia, lo que favorece al modelo con búsqueda local en $n=100$ (ahí fija la referencia, o queda igual a ella, en \num{cvrp-uniforme-100-k128ls-optimo}\,\% de las instancias uniformes). Y el tiempo no es comparable entre plataformas: las líneas base corren en CPU, una instancia por núcleo, y el modelo en GPU en lotes.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \small
 \caption{Gap (\%) del CVRP contra la mejor solución conocida: media y percentil 95, promediados sobre las cuatro distribuciones, por tamaño.}
@@ -133,7 +133,7 @@ Hay que leer esto con dos cuidados. La referencia es la mejor solución conocida
 \resizebox{\textwidth}{!}{\input{tablas/cvrp}}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{figuras/cvrp_gap.pdf}
 \caption{Gap medio del CVRP contra la mejor solución conocida, por tamaño y distribución, con el intervalo de confianza al 95\,\%.}
