@@ -119,3 +119,14 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
   primera).
 - **Trampa de revisión**: las vistas PNG (`--vista`, a 70 ppp) muestran los textos en negrita pegados al texto siguiente, pero
   en el PDF el espacio está bien; se revisó el PDF real renderizado, no las vistas. El `%` ya no se separa de su número.
+
+## 2026-12-05: presentación con diseño nuevo
+
+- **Qué**: Javier pidió que quedaran «frescas»; se rehízo el aspecto de las 14 diapositivas sin cambiar el contenido. Portada oscura
+  con una ruta dibujada sobre puntos (el motivo del trabajo), título con etiqueta de sección y una ruta tenue en la esquina,
+  tarjetas con sombra suave para datos, modelo, entrenamiento, resultados y conclusiones, cifras grandes de color (los mismos
+  azul, verde y naranja de las gráficas), tablas con el renglón destacado y las imágenes sobre tarjetas blancas.
+- **Dónde**: el diseño vive en `presentacion/diapositivas.py` (tarjeta, cifra, cifra_linea, tabla, imagen) y el contenido en
+  `presentacion/generar.py`; `python -m presentacion.generar` rehace el PDF.
+- **Revisión**: se miró el PDF renderizado página por página; se corrigieron textos pegados al borde de su tarjeta, una imagen
+  que tocaba el pie, cifras apretadas (ahora en una línea) y los miles que se partían (se usa espacio duro).
