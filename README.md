@@ -12,6 +12,7 @@ optimalidad contra una referencia por instancia, como distribución completa y n
 
 | Carpeta | Contenido |
 |---|---|
+| `Redes_Atencion_Rutas.ipynb` | Cuaderno de Jupyter, ya ejecutado: muestra cómo corre el código (rutas, gap, CVRP, distancia y tiempo) |
 | `atencion/` | El código: datos, líneas base, modelo, entrenamiento, evaluación, figuras |
 | `tests/` | Pruebas (`python -m unittest discover tests`) |
 | `modelos/` | Modelos entrenados (`tsp.pt`, `cvrp.pt`, `tsp_tiempo.pt`) |
@@ -51,6 +52,13 @@ python -m atencion.tiempo evaluar                  # frente de Pareto distancia�
 python -m atencion.figuras                         # figuras, tablas y numeros.tex del informe
 python -m atencion.figuras_rutas                   # figuras de las rutas (evaluación cualitativa)
 python -m presentacion.generar                     # la presentación
+```
+
+Para ver el código correr sin entrenar nada, el cuaderno usa los modelos de `modelos/` (con GPU tarda unos 2 minutos):
+
+```powershell
+pip install jupyter
+jupyter notebook Redes_Atencion_Rutas.ipynb
 ```
 
 El informe se compila con LaTeX (`pdflatex`, `bibtex`, `pdflatex`, `pdflatex`) dentro de `informe/`, o subiendo esa carpeta

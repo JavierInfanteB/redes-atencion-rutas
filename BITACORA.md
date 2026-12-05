@@ -54,3 +54,17 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
   corrompían en esta consola; los textos de LaTeX se editaron con la herramienta de edición, no con scripts.
 - **Sin descargas** (OR-Tools, TSPLIB, LKH, Concorde, MiKTeX, python-pptx): no se aprobaron.
 
+## 2026-12-05: cuaderno de Jupyter
+
+- **Qué**: `Redes_Atencion_Rutas.ipynb`, para ver cómo corre el código: carga los modelos de `modelos/`, arma rutas del TSP
+  (seis métodos sobre la misma instancia), mide la distribución del gap con 300 instancias (misma función `metodos` de la
+  evaluación del informe), muestra qué pasa fuera de lo entrenado, el CVRP y el costo de distancia y tiempo, y lee la tabla
+  completa de `resultados/tsp.json`. Se guardó ya ejecutado (2 min con GPU); no usa código nuevo, solo el de `atencion/`.
+- **Por qué esa instancia**: la primera que se probó (semilla 2026, una sola) salió tan fácil que todos los métodos daban la
+  misma ruta y no mostraba nada; se generan 40 y se dibuja la 28, donde sí difieren (se dice en el cuaderno).
+- **CVRP**: la primera versión llamaba "mejor conocida" a los ahorros con reinicios, y el modelo con búsqueda local la superaba
+  (-0.5 %). Ahora la referencia es la menor de las cuatro soluciones, como en el informe.
+- **Honestidad**: la tabla de λ del cuaderno muestra que distancia y tiempo casi no cambian (milésimas); se dice así en el texto.
+- **Pruebas**: el cuaderno corrió sin errores con nbconvert; sus cifras coinciden con el informe (por ejemplo n = 200 uniforme,
+  mejor de 128: 29.6 % contra 29.66 %).
+
