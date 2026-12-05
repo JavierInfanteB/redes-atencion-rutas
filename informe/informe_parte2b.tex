@@ -1,0 +1,49 @@
+\subsection{Distancia y tiempo}
+\label{sec:tiempo}
+El costo bicriterio (Sección~\ref{sec:problemas}) usa una velocidad sintética por punto (Figura~\ref{fig:velocidades}), lenta al centro y rápida en la periferia. Un solo modelo recibe $\lambda$ como rasgo de cada nodo y se evaluó con $\lambda\in\{0,\,0.25,\,0.5,\,0.75,\,1\}$ en puntos uniformes ($n=20$ con 500 instancias, $n=50$ con 300 y $n=100$ con 100). La referencia es el óptimo exacto con $n=20$ y la ILS sobre el costo $c$ con $n=50$ y 100. Se compara contra el 2-opt con Or-opt sobre el mismo costo y contra el modelo entrenado solo con distancia, que ignora el tiempo y arma la misma ruta para cualquier $\lambda$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\textwidth]{figuras/velocidades.pdf}
+\caption{Velocidad relativa sintética de cada punto: 0.35 en el centro del cuadrado y cerca de 1 en la periferia.}
+\label{fig:velocidades}
+\end{figure}
+
+\paragraph{Calidad del costo.} La Tabla~\ref{tab:tiempo} da el gap medio del costo $c$ con $n=50$. El modelo con tiempo (mejor de 128) más 2-opt y Or-opt es el mejor método en todos los $\lambda$ (entre \num{tiempo-50-0-k128ls-media}\,\% y \num{tiempo-50-075-k128ls-media}\,\%), contra \num{tiempo-50-025-ls-media}\,\% a \num{tiempo-50-1-ls-media}\,\% del 2-opt con Or-opt. El modelo de distancia, que no ve el tiempo, empeora conforme $\lambda$ crece, de \num{tiempo-50-0-dist-media}\,\% con $\lambda=0$ a \num{tiempo-50-1-dist-media}\,\% con $\lambda=1$, mientras que el modelo con tiempo (mejor de 128) pasa de \num{tiempo-50-0-k128-media}\,\% a \num{tiempo-50-1-k128-media}\,\%. Con $\lambda=1$ la diferencia pareada entre ambos es de \num{tiempo-par-50-1-k128-dist-dif} [\num{tiempo-par-50-1-k128-dist-icmin}, \num{tiempo-par-50-1-k128-dist-icmax}] puntos (modelo con tiempo menos modelo de distancia, así que un valor negativo favorece al primero), y con $\lambda=0$, donde el tiempo no cuenta, de \num{tiempo-par-50-0-k128-dist-dif} [\num{tiempo-par-50-0-k128-dist-icmin}, \num{tiempo-par-50-0-k128-dist-icmax}], que incluye al cero: no hay diferencia. Con $n=100$, fuera de la distribución de entrenamiento, el modelo con tiempo (mejor de 128) llega a \num{tiempo-100-05-k128-media}\,\% con $\lambda=0.5$ y el 2-opt con Or-opt a \num{tiempo-100-05-ls-media}\,\%; el modelo con búsqueda local queda en \num{tiempo-100-05-k128ls-media}\,\%, un poco mejor.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Gap medio (\%) del costo $c=(1-\lambda)d+\lambda t$ con $n=50$ y puntos uniformes (300 instancias), contra la referencia (ILS), para cada peso $\lambda$ del tiempo.}
+\label{tab:tiempo}
+\resizebox{\textwidth}{!}{\input{tablas/tiempo}}
+\end{table}
+
+\paragraph{El frente de Pareto es angosto.} La Figura~\ref{fig:pareto} dibuja la distancia y el tiempo medios de cada método al variar $\lambda$. Con esta velocidad por nodo el compromiso es pequeño: en la referencia, pasar de $\lambda=0$ a $\lambda=1$ mueve la distancia media de \num{tiempo-50-0-ref-dist} a \num{tiempo-50-1-ref-dist} (menos de 0.3\,\%) y el tiempo medio de \num{tiempo-50-0-ref-tmp} a \num{tiempo-50-1-ref-tmp} (alrededor de 0.1\,\%). La razón es estructural: hay que pasar por todos los puntos y el tiempo de un tramo es casi proporcional a su distancia, así que la ruta corta y la ruta rápida casi coinciden. El modelo con tiempo se mueve en el mismo sentido que la referencia (con $\lambda$ creciente, más distancia y menos tiempo: de \num{tiempo-50-0-k128ls-dist} a \num{tiempo-50-1-k128ls-dist} y de \num{tiempo-50-0-k128ls-tmp} a \num{tiempo-50-1-k128ls-tmp} con la búsqueda local) y con una magnitud parecida, y el modelo de distancia no se mueve. Lo que este experimento muestra es entonces que el modelo acepta $\lambda$ como entrada y responde en el sentido correcto, no que haya un compromiso grande que explotar; uno mayor pide tiempos por calle (vías rápidas y lentas), que aquí no se probaron.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figuras/pareto.pdf}
+\caption{Distancia y tiempo medios para $\lambda$ de 0 a 1 (cada punto es un valor de $\lambda$), con $n=50$ y $n=100$. Los ejes están ampliados: todo el frente de la referencia cabe en menos de 0.3\,\% de distancia. El modelo de distancia es un solo punto porque no depende de $\lambda$.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Evaluación cualitativa}
+\label{sec:cualitativa}
+La Figura~\ref{fig:rutas_tsp} muestra rutas del TSP. En la fila de arriba, una instancia uniforme de $n=50$ con el gap del modelo en la mediana: las tres rutas coinciden en casi todo el contorno y la del modelo \emph{greedy} (\num{rutas-tsp-0-greedy}\,\% sobre la referencia) difiere en unos pocos tramos de la zona derecha, que la búsqueda local corrige hasta quedar a \num{rutas-tsp-0-ls}\,\%. En la de abajo, una instancia agrupada de $n=100$ en el percentil 95 del gap del modelo, el fallo es de otra naturaleza: la ruta \emph{greedy} (\num{rutas-tsp-1-greedy}\,\% sobre la referencia) cruza varias veces de un grupo de puntos al otro con aristas largas en vez de terminar un grupo antes de pasar al siguiente, lo que no se arregla con una mejor decisión local sino con una estructura global. El 2-opt y Or-opt eliminan esos cruces y dejan la ruta a \num{rutas-tsp-1-ls}\,\% de la referencia. Es el mismo patrón que dan las colas de las distribuciones de la Sección~\ref{sec:tsp}: errores raros pero grandes con puntos que el entrenamiento no vio.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figuras/rutas_tsp.pdf}
+\caption{Rutas del TSP: referencia (ILS), modelo \emph{greedy} y modelo (mejor de 128) con 2-opt y Or-opt. Arriba, una instancia uniforme de $n=50$ con gap mediano del modelo; abajo, una agrupada de $n=100$ en el percentil 95. El cuadrado marca el primer nodo de la ruta; el título da el largo y su diferencia con la referencia.}
+\label{fig:rutas_tsp}
+\end{figure}
+
+La Figura~\ref{fig:rutas_cvrp} compara, en el CVRP con $n=50$, la mejor solución conocida con la del modelo (mejor de 128). Las rutas se parecen: ambos usan \num{rutas-cvrp-uniforme-ref-vehiculos} vehículos y reparten a los clientes en sectores alrededor del depósito. En la instancia uniforme el recorrido del modelo es \num{rutas-cvrp-uniforme-modelo-gap}\,\% mayor; en la agrupada es \num{rutas-cvrp-agrupada-modelo-gap}\,\% menor que la mejor conocida de esa figura, calculada solo con ahorros y búsqueda local con 30 reinicios, lo que recuerda que esa referencia es una cota superior.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figuras/rutas_cvrp.pdf}
+\caption{Rutas del CVRP con $n=50$: mejor solución conocida (izquierda) y modelo con mejor de 128 (derecha), en una instancia uniforme (arriba) y una agrupada (abajo). Cada color es un vehículo y el cuadrado es el depósito.}
+\label{fig:rutas_cvrp}
+\end{figure}

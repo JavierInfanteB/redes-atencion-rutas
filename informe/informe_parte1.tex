@@ -21,6 +21,7 @@ Esa evaluación suele reportar un solo número, el gap medio sobre instancias un
 \section{Metodología}
 
 \subsection{Problemas}
+\label{sec:problemas}
 \textbf{TSP.} Dados $n$ puntos en $[0,1]^2$, se busca la ruta cerrada que pasa una vez por cada uno y minimiza la suma de distancias euclidianas. \textbf{CVRP.} Un depósito (nodo 0) y $n$ clientes con demanda entera $\delta_i\in\{1,\dots,9\}$; cada vehículo sale del depósito, atiende a sus clientes sin exceder la capacidad $Q$ y regresa. La capacidad crece con $n$ como en \citet{kool2019attention}: $Q=20,\,30,\,40,\,50,\,60$ para $n=10,\,20,\,50,\,100,\,200$. Se minimiza el recorrido total de todos los vehículos. \textbf{Costo bicriterio.} El costo de cada tramo es $c_{ij}=(1-\lambda)\,d_{ij}+\lambda\,t_{ij}$, con $d_{ij}$ la distancia, $t_{ij}$ el tiempo de viaje y $\lambda\in[0,1]$ el peso del tiempo (los pesos $\alpha=1-\lambda$ y $\beta=\lambda$ de la propuesta); el tiempo sale de una matriz de velocidades sintética, con el centro del cuadrado lento y la periferia rápida, $t_{ij}=d_{ij}\,(1/v_i+1/v_j)/2$.
 
 \subsection{Datos}

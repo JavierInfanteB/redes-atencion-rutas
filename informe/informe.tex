@@ -1,0 +1,51 @@
+\documentclass{article}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[round]{natbib}
+\usepackage{authblk}
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue, citecolor=blue]{hyperref}%
+     % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{lipsum}
+\usepackage{multirow}
+\usepackage{pifont}% http://ctan.org/pkg/pifont
+\usepackage{graphicx}
+\usepackage{subcaption}
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+\input{numeros} % cifras del texto, generadas por el código (atencion/figuras.py)
+
+\title{Redes de atención sobre grafos para rutas de distancia y tiempo mínimos en puntos dispersos, con evaluación distribucional}
+
+\author{Javier de Jesus Infante Martinez}
+
+\affil{UNAM, FI Procesamiento del Lenguaje Natural 2026-2}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Se estudia un modelo de atención sobre grafos que construye rutas para el problema del agente viajero (TSP), el de ruteo de vehículos con capacidad (CVRP) y un costo de distancia y tiempo, y se lo evalúa con la distribución del gap y no con un solo promedio. Es un codificador de atención con decodificador autorregresivo, entrenado con REINFORCE y un currículo de tamaños solo con puntos uniformes y hasta 50 puntos. El gap se mide contra una referencia por instancia (exacta con $n\le 20$; con $n$ mayor, la mejor ruta de una búsqueda local iterada) y se reportan media, mediana, media recortada, rango intercuartílico, percentiles 90 y 95, intervalos \emph{bootstrap} y diferencias pareadas, con decodificación voraz y mejor de $k$ por separado, en cuatro distribuciones de puntos (una de ellas, cruces reales de calles de la Ciudad de México) y tamaños de 10 a 200. Con $n=50$ y puntos uniformes, el modelo con mejor de 128 rutas y búsqueda local queda a \num{tsp-uniforme-50-k128ls-media}\,\% de la referencia, contra \num{tsp-uniforme-50-ls-media}\,\% del 2-opt con Or-opt. Fuera de la distribución de entrenamiento el resultado cambia: con $n=200$ el modelo solo queda a \num{tsp-uniforme-200-k128-media}\,\%, con puntos agrupados ya con $n=50$ a \num{tsp-agrupada-50-k128-media}\,\%, y muestrear más rutas empeora el resultado. La búsqueda local corrige casi todo, así que con $n=200$ el modelo con ella queda a décimas de punto de la búsqueda local sola. El CVRP sigue un patrón parecido. Con distancia y tiempo el modelo responde al peso del tiempo en el sentido correcto, pero con velocidades por punto el compromiso es angosto. Como la referencia es una cota superior del óptimo, los gaps con $n>20$ son cotas inferiores.
+\end{abstract}
+
+\input{informe_parte1}
+
+\input{informe_parte2}
+
+\input{informe_parte2b}
+
+\input{informe_parte3}
+
+\input{informe_conclusiones}
+
+\bibliographystyle{agsm}
+\bibliography{references}
+
+\end{document}

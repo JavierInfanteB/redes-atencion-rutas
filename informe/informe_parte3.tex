@@ -1,0 +1,21 @@
+\subsection{Alcance frente a la propuesta y limitaciones}
+\label{sec:alcance}
+La Tabla~\ref{tab:alcance} compara lo que se hizo con lo que pide la propuesta. Las limitaciones que más pesan al leer los resultados son estas.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Alcance del trabajo frente a la propuesta.}
+\label{tab:alcance}
+\input{tablas/alcance}
+\end{table}
+
+\begin{itemize}
+\item \textbf{La referencia no es el óptimo para $n>20$.} Es la mejor ruta de una búsqueda local iterada, una cota superior del óptimo, así que todos los gaps de $n=50$, 100 y 200 son cotas inferiores de los gaps verdaderos (un método con gap negativo encontró una ruta mejor que la referencia). La Sección~\ref{sec:referencia} mide qué tan cerca queda la referencia, pero no hay un óptimo con el cual contrastarla a esos tamaños.
+\item \textbf{En el CVRP la referencia es la mejor solución conocida entre los métodos evaluados}, incluido el propio modelo con búsqueda local. Un método que fija la referencia en una instancia tiene gap cero ahí, lo que favorece un poco a los que más veces la fijan.
+\item \textbf{No hay comparación con el estado del arte} (OR-Tools, LKH, Concorde) ni instancias de TSPLIB con óptimos publicados: no estaban instalados y no se descargó nada. Las líneas base son implementaciones propias por lotes en PyTorch y NumPy, no código en C optimizado, así que los tiempos sirven para comparar entre métodos de este trabajo y no como cifras absolutas.
+\item \textbf{El tiempo mezcla plataformas.} Los métodos del TSP corren por lotes en la misma GPU; en el CVRP las líneas base corren en CPU, una instancia por núcleo, y el modelo en GPU. Por eso en el CVRP el tiempo solo se contrasta de forma cualitativa.
+\item \textbf{Las velocidades son sintéticas} (centro lento, periferia rápida), así que el frente de Pareto muestra que el modelo responde al peso del tiempo, no qué pasaría en las vías de una ciudad.
+\item \textbf{Un solo entrenamiento por modelo} (una semilla; \num{entren-tsp-tiempo-min}, \num{entren-cvrp-min} y \num{entren-tsp-min} minutos en una GPU de consumo): no se mide la variación entre entrenamientos, y un presupuesto mayor cambiaría las cifras absolutas.
+\item \textbf{La ciudad real son puntos, no una red vial}: se usan cruces de calles de la Ciudad de México con distancia euclidiana, no distancias por calles.
+\end{itemize}

@@ -21,6 +21,9 @@ def sin_comentarios(texto):
 
 def revisar(archivo):
     texto = sin_comentarios(leer(archivo))
+    for i, linea in enumerate(texto.splitlines(), 1):                     # fin de fila de tabla escrito con una sola barra
+        if linea.rstrip().endswith("\\") and not linea.rstrip().endswith("\\\\"):
+            errores.append(f"{archivo.name}:{i}: la línea termina en una sola barra invertida (¿faltó \\\\?)")
     pila = []
     for m in re.finditer(r"\\(begin|end)\{([^}]+)\}", texto):
         if m.group(1) == "begin":
@@ -47,10 +50,22 @@ def revisar(archivo):
     return texto
 
 
+def expandir(archivo):
+    """Texto del archivo con sus \\input{...} reemplazados por el contenido (salvo numeros y tablas, que se revisan aparte)."""
+    def sustituir(m):
+        nombre = m.group(1)
+        if nombre == "numeros" or nombre.startswith("tablas/"):
+            return ""
+        return expandir(RAIZ / (nombre if nombre.endswith(".tex") else nombre + ".tex"))
+    return re.sub(r"\\input\{([^}]+)\}", sustituir, sin_comentarios(leer(archivo)))
+
+
 def main():
     principal = RAIZ / "informe.tex"
-    texto = revisar(principal)
-    conjunto = texto
+    revisar(principal)
+    for parte in sorted(RAIZ.glob("informe_*.tex")):
+        revisar(parte)
+    conjunto = expandir(principal)
     for tabla in sorted((RAIZ / "tablas").glob("*.tex")):
         revisar(tabla)
     bib = leer(RAIZ / "references.bib")
