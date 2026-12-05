@@ -127,6 +127,11 @@ def construir():
         _resultados_tsp(d, tsp)
     if cvrp:
         _resultados_cvrp(d, cvrp)
+    tsp_o, cvrp_o, tsplib = cargar("tsp_ortools.json"), cargar("cvrp_ortools.json"), cargar("tsplib.json")
+    if tsp_o and cvrp_o:
+        _ortools(d, tsp_o, cvrp_o)
+    if tsplib:
+        _tsplib(d, tsplib)
     if tiempo:
         _resultados_tiempo(d, tiempo)
     _cualitativo(d)
@@ -207,6 +212,53 @@ def _resultados_cvrp(d, cvrp):
     ], x=MARGEN + 6.9, y=1.7, ancho=ANCHO - 2 * MARGEN - 6.9, tam=14.5)
 
 
+def _promedio(res, n, nombre, clave="media"):
+    """Promedio sobre las cuatro distribuciones de una cifra de un método."""
+    return sum(metodo(res, dist, n, nombre)[clave] for dist in DISTRIBUCIONES) / len(DISTRIBUCIONES)
+
+
+def _ortools(d, tsp_o, cvrp_o):
+    ORT, LSM, LS2, AHRE, CVLS = "OR-Tools", "Modelo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt", \
+        "Ahorros + búsqueda local con reinicios", "Modelo (mejor de 128) + búsqueda local"
+    p = lambda res, n, nombre, clave="media": _promedio(res, n, nombre, clave)
+    d.nueva("Contra OR-Tools", "Resolvedor de ruteo de Google (búsqueda local guiada) con un límite de tiempo por instancia")
+    ns = [20, 50, 100, 200]
+    filas = [[etiqueta] + [f2(p(tsp_o, n, nombre)) for n in ns] + [f"{p(tsp_o, 50, nombre, 'ms_por_instancia'):.1f}"]
+             for etiqueta, nombre in (("2-opt + Or-opt", LS2), ("Modelo (mejor de 128)", "Modelo (mejor de 128)"),
+                                      ("Modelo + 2-opt + Or-opt", LSM), ("OR-Tools (0.5 a 8 s)", ORT))]
+    y = d.tabla(MARGEN, 1.6, ["TSP: gap medio (%)", "n = 20", "n = 50", "n = 100", "n = 200", "ms (n = 50)"], filas,
+                [3.0, 0.95, 0.95, 0.95, 0.95, 1.4], tam=12, alto_fila=0.45, izq=(0,), negritas=(3,))
+    ns2 = [20, 50, 100]
+    filas = [[etiqueta] + [f2(p(cvrp_o, n, nombre)) for n in ns2] + [f"{p(cvrp_o, 50, nombre, 'ms_por_instancia'):.1f}"]
+             for etiqueta, nombre in (("Ahorros + búsqueda local con reinicios", AHRE), ("Modelo + búsqueda local", CVLS), ("OR-Tools (2 a 10 s)", ORT))]
+    y = d.tabla(MARGEN, y + 0.3, ["CVRP: gap medio (%)", "n = 20", "n = 50", "n = 100", "ms (n = 50)"], filas,
+                [3.9, 0.95, 0.95, 0.95, 1.4], tam=12, alto_fila=0.45, izq=(0,), negritas=(2,))
+    d.puntos([
+        f"TSP con n ≤ 20 OR-Tools da el óptimo; con n = 50 queda a {f2(p(tsp_o, 50, ORT))} % contra {f2(p(tsp_o, 50, LSM))} % del modelo con búsqueda local, pero tarda 2 s por instancia y el modelo, {p(tsp_o, 50, LSM, 'ms_por_instancia'):.1f} ms.",
+        f"Con n = 100 y 200 sus 4 y 8 s no alcanzan: {f2(p(tsp_o, 100, ORT))} % y {f2(p(tsp_o, 200, ORT))} %, contra {f2(p(tsp_o, 100, LSM))} % y {f2(p(tsp_o, 200, LSM))} % del modelo con búsqueda local.",
+        f"CVRP (OR-Tools entra a la referencia): con n = 20 gana OR-Tools ({f2(p(cvrp_o, 20, ORT))} %); con n = 50 y 100 gana por décimas el modelo con búsqueda local.",
+    ], x=MARGEN + 8.75, y=1.6, ancho=ANCHO - 2 * MARGEN - 8.75, tam=13)
+
+
+def _tsplib(d, tsplib):
+    """Las 19 instancias de TSPLIB contra su óptimo publicado: gap por método y qué tanta diferencia hay entre ellos."""
+    r = tsplib["resumen"]
+    media = lambda nombre: r[nombre]["media"]
+    seg = lambda nombre: sum(i["metodos"][nombre]["segundos"] for i in tsplib["instancias"]) / len(tsplib["instancias"])
+    par = {(c["a"], c["b"]): c for c in tsplib["comparaciones_pareadas"]}
+    LSM, LS2, ORT10 = "Modelo (mejor de 128) + 2-opt + Or-opt", "2-opt + Or-opt", "OR-Tools (10 s)"
+    d.nueva("Instancias reales: TSPLIB", f"{len(tsplib['instancias'])} instancias de 51 a 200 ciudades, con su óptimo publicado")
+    d.imagen(IMG / "tsplib_gap.png", MARGEN, 1.55, 7.4, 5.3)
+    p = par[(LSM, LS2)]
+    q = par[(ORT10, LSM)]
+    d.puntos([
+        ("El modelo solo falla:  ", f"{f2(media('Modelo (mejor de 128)'))} % de gap medio (mejor de 128); todas las instancias son más grandes que lo entrenado."),
+        ("Con búsqueda local:  ", f"{f2(media(LSM))} % contra {f2(media(LS2))} % del 2-opt con Or-opt; la diferencia pareada ({p['diferencia']:.2f} [{p['ic'][0]:.2f}, {p['ic'][1]:.2f}]) incluye al cero."),
+        ("OR-Tools con 10 s:  ", f"{f2(media(ORT10))} % (diferencia {q['diferencia']:.2f} [{q['ic'][0]:.2f}, {q['ic'][1]:.2f}] contra el modelo con búsqueda local), pero {seg(ORT10):.0f} s por instancia contra {seg(LSM):.2f} s."),
+        ("La referencia ILS:  ", f"una corrida queda a {f2(media('ILS (una corrida)'))} % del óptimo verdadero: los gaps sintéticos son cotas inferiores, pero cortas."),
+    ], x=MARGEN + 7.7, y=1.7, ancho=ANCHO - 2 * MARGEN - 7.7, tam=14)
+
+
 def _resultados_tiempo(d, tiempo):
     r50 = next(x for x in tiempo if x["n"] == 50)
     fila = lambda metodo_, lam: next(x for x in r50["filas"] if x["metodo"] == metodo_ and x["lambda"] == lam)
@@ -249,11 +301,11 @@ def _cierre(d, tsp):
     d.puntos([
         ("Referencia:", "con n > 20 es una cota superior del óptimo (ILS), así que los gaps son cotas inferiores; se midió su holgura (décimas de punto con n ≥ 100)."),
         ("CVRP:", "la referencia es la mejor solución conocida entre los métodos evaluados."),
-        ("Sin estado del arte:", "no se comparó con OR-Tools, LKH ni Concorde, ni con TSPLIB; las líneas base son implementaciones propias por lotes."),
+        ("Estado del arte:", "se comparó con OR-Tools (con límite de tiempo por instancia) y con TSPLIB, pero no con Concorde ni LKH; las demás líneas base son implementaciones propias por lotes."),
         ("Tiempos:", "mezclan GPU (TSP) y CPU (CVRP); sirven para ordenar los métodos entre sí."),
         ("Velocidades sintéticas:", "el frente de Pareto no dice qué pasaría en las vías de una ciudad."),
         ("Un entrenamiento por modelo:", "una semilla; no se mide la variación entre entrenamientos."),
-        ("Ciudad real:", "cruces de calles de la CDMX con distancia euclidiana, no una red vial."),
+        ("Ciudad real:", "solo las coordenadas de los cruces de la CDMX, con distancia euclidiana; sin velocidades por calle, tiempos de viaje reales ni multas."),
     ], tam=16.5)
 
     d.nueva("Conclusiones")
@@ -263,7 +315,8 @@ def _cierre(d, tsp):
         ("Generaliza mal:", "a n = 100 y 200 y a puntos agrupados; muestrear más rutas empeora el resultado."),
         ("La búsqueda local lo corrige:", "y entonces el modelo aporta poco; una heurística clásica es más barata y casi igual de buena."),
         ("Distancia y tiempo:", "el modelo responde a λ en el sentido correcto, pero el compromiso con velocidades por punto es chico."),
-        ("Lo que sigue:", "comparar con Concorde, LKH y OR-Tools y con TSPLIB; entrenar con n mayor y mezcla de distribuciones; tiempos por calle; varias semillas."),
+        ("Contra OR-Tools y TSPLIB:", "el panorama es el mismo; OR-Tools es el más preciso con n ≤ 50, pero tarda segundos contra milisegundos, y en TSPLIB el modelo con búsqueda local no se distingue del 2-opt con Or-opt."),
+        ("Lo que sigue:", "comparar con Concorde y LKH; entrenar con n mayor y mezcla de distribuciones; tiempos por calle; varias semillas."),
     ], tam=17.5)
 
     d.nueva("Referencias")
@@ -282,6 +335,9 @@ def _cierre(d, tsp):
         "Efron (1979). Bootstrap methods: another look at the jackknife.",
         "Haklay y Weber (2008). OpenStreetMap: user-generated street maps. Datos de OpenStreetMap, licencia ODbL.",
         "Toth y Vigo (2014). Vehicle Routing: Problems, Methods, and Applications.",
+        "Reinelt (1991). TSPLIB: a traveling salesman problem library. ORSA Journal on Computing.",
+        "Perron y Furnon. OR-Tools. Google. https://developers.google.com/optimization",
+        "Voudouris y Tsang (1999). Guided local search and its application to the traveling salesman problem.",
     ]
     d.puntos(refs, tam=12.5, espacio=0.07)
 

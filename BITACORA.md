@@ -83,3 +83,24 @@ tiempo mínimos en puntos dispersos, con evaluación distribucional» (sección 
 - **Pruebas**: el cuaderno corrió sin errores con nbconvert; sus cifras coinciden con el informe (por ejemplo n = 200 uniforme,
   mejor de 128: 29.6 % contra 29.66 %).
 
+
+## 2026-12-05: OR-Tools, TSPLIB y alcance de la ciudad
+
+- **Qué se agregó**: se bajaron y se integraron OR-Tools (`atencion/ortools_base.py`, búsqueda local guiada con límite de
+  tiempo por instancia, una matriz de distancias entera registrada una sola vez porque el callback de Python era muy lento) y
+  19 instancias de TSPLIB con su óptimo publicado (`datos/tsplib/`, `atencion/evaluar_tsplib.py`, métrica EUC_2D redondeada).
+  Salen `resultados/tsp_ortools.json`, `cvrp_ortools.json` y `tsplib.json` (con sus `*_gaps.npz`), tablas, figura 10 y la
+  subsección 3.7 del informe; el informe pasa a 21 páginas (se relajaron las fracciones de figuras flotantes (topfraction, floatpagefraction) para que las figuras altas no ocupen solas una página).
+- **Lo que se encontró** (sin maquillar): OR-Tools es el más preciso con TSP n ≤ 50 y CVRP n = 20, pero tarda segundos contra
+  milisegundos; con n ≥ 100 y el tiempo que se le dio, el modelo con búsqueda local lo iguala o lo supera. En TSPLIB el modelo
+  solo falla (21.7 %), con búsqueda local queda en 2.35 % (no se distingue del 2-opt con Or-opt, 2.63 %) y OR-Tools con 10 s en
+  0.99 %. Una corrida de la ILS queda a 0.39 % del óptimo verdadero, lo que respalda la holgura de la referencia sintética.
+- **Alcance de la ciudad**: del lado de la CDMX solo se usan las coordenadas de los cruces. No se modelan velocidades por
+  calle, tiempos de viaje reales, multas ni otros factores del tránsito (demasiados parámetros para esta propuesta); queda
+  dicho en el resumen de alcance, en las limitaciones, en las conclusiones, en el README y en la presentación.
+- **Presentación**: 22 diapositivas (nueva «Instancias reales: TSPLIB» y la de OR-Tools); se actualizaron limitaciones,
+  conclusiones y referencias (Reinelt, OR-Tools, búsqueda local guiada).
+- **Trampas**: `rm` de archivos de prueba quedó denegado y se respetó (no se borra nada); los scripts de Python por heredoc
+  siguen corrompiendo barras invertidas, así que el LaTeX se edita con la herramienta de edición; una figura flotante sola en
+  su página dejaba una página casi vacía (la figura 9 pasó a `[!t]`).
+- **Memoria**: se borró de la memoria la asociación de estos proyectos con rutas entre farmacias; no tienen nada que ver.
